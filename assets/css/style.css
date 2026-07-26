@@ -1,7 +1,7 @@
 /* ==========================================================================
-   VERTA — folha de estilos principal
+   ATLANTIC — folha de estilos principal
    Secoes: variaveis, base, tipografia, cabecalho, carrinho, componentes,
-           paginas, rodape, responsivo.
+           paginas, rodape, responsivo, 3D e animacoes.
    ========================================================================== */
 
 /* --- Variaveis ---------------------------------------------------------- */
@@ -1005,4 +1005,235 @@ p { margin: 0 0 1.1em; }
 @media (max-width: 520px) {
   .rodape__grelha { grid-template-columns: 1fr; }
   .grelha-produtos { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+
+/* ==========================================================================
+   3D e animações
+   ========================================================================== */
+
+/* --- Tela do tecido 3D --------------------------------------------------- */
+
+.tela-3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 900ms ease;
+  pointer-events: none;
+}
+
+.tela-3d.esta-ativo { opacity: 1; }
+
+/* Com WebGL, a ilustração fixa dá lugar ao pano; sem ele, fica como está. */
+.hero { background: linear-gradient(160deg, #e7e0d4 0%, #cfc6b6 100%); }
+
+.hero.tem-3d .hero__imagem { opacity: 0; }
+
+@media (prefers-color-scheme: dark) {
+  .hero { background: linear-gradient(160deg, #1d1f22 0%, #14140f 100%); }
+  .hero.tem-3d .hero__vidro {
+    background: linear-gradient(90deg,
+      rgba(19, 19, 17, .88) 0%,
+      rgba(19, 19, 17, .55) 45%,
+      rgba(19, 19, 17, 0) 80%);
+  }
+}
+
+/* --- Cabeçalho 3D da loja ------------------------------------------------ */
+
+.cabecalho-loja {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(150deg, #e9e2d6 0%, #d8cdb9 100%);
+  border-bottom: 1px solid var(--linha);
+  min-height: clamp(300px, 42vh, 420px);
+  display: grid;
+  align-items: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cabecalho-loja { background: linear-gradient(150deg, #1e1d1a 0%, #141310 100%); }
+}
+
+.cabecalho-loja__vidro {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--papel) 92%, transparent) 0%,
+    color-mix(in srgb, var(--papel) 70%, transparent) 45%,
+    transparent 80%);
+}
+
+.cabecalho-loja__texto {
+  position: relative;
+  max-width: 32rem;
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+
+.cabecalho-loja__texto h1 { margin-bottom: .3em; }
+
+@media (max-width: 720px) {
+  .cabecalho-loja__vidro {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--papel) 88%, transparent) 35%,
+      color-mix(in srgb, var(--papel) 55%, transparent) 100%);
+  }
+}
+
+/* --- Cortina de entrada -------------------------------------------------- */
+
+body.com-cortina { overflow: hidden; }
+
+.cortina {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--papel);
+  display: grid;
+  place-items: center;
+  gap: 1rem;
+  transition: transform 900ms cubic-bezier(.7, 0, .2, 1);
+}
+
+.cortina.esta-a-sair { transform: translateY(-101%); }
+
+.cortina__interior {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  text-align: center;
+}
+
+.cortina__marca {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+}
+
+.cortina__nome {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  letter-spacing: .38em;
+  text-transform: uppercase;
+  text-indent: .38em;
+  margin: 0;
+}
+
+.cortina__linha {
+  width: 0;
+  height: 1px;
+  background: var(--destaque);
+}
+
+.cortina__nota {
+  font-size: .72rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  margin: 0;
+  opacity: 0;
+}
+
+.cortina.esta-a-entrar .cortina__marca {
+  animation: surgir-marca 900ms cubic-bezier(.2, .7, .3, 1) both;
+}
+
+.cortina.esta-a-entrar .cortina__nome {
+  animation: surgir-nome 1100ms cubic-bezier(.2, .7, .3, 1) 180ms both;
+}
+
+.cortina.esta-a-entrar .cortina__linha {
+  animation: crescer-linha 900ms cubic-bezier(.4, 0, .2, 1) 520ms both;
+}
+
+.cortina.esta-a-entrar .cortina__nota {
+  animation: surgir-nota 700ms ease 900ms both;
+}
+
+@keyframes surgir-marca {
+  from { opacity: 0; transform: translateY(14px) scale(.86) rotate(-8deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes surgir-nome {
+  from { opacity: 0; letter-spacing: .8em; transform: translateY(10px); }
+  to   { opacity: 1; letter-spacing: .38em; transform: none; }
+}
+
+@keyframes crescer-linha {
+  from { width: 0; }
+  to   { width: 130px; }
+}
+
+@keyframes surgir-nota {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: .95; transform: none; }
+}
+
+/* --- Revelar ao entrar no ecrã ------------------------------------------- */
+
+/* Só esconde quando o JavaScript confirmou que está a correr: sem JS, ou se
+   o ficheiro falhar, o conteúdo aparece normalmente. */
+.com-animacoes [data-revelar] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 700ms cubic-bezier(.2, .6, .3, 1) var(--atraso, 0ms),
+    transform 700ms cubic-bezier(.2, .6, .3, 1) var(--atraso, 0ms);
+  will-change: opacity, transform;
+}
+
+.com-animacoes [data-revelar].revelado {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* --- Inclinação 3D dos cartões ------------------------------------------- */
+
+.grelha-produtos { perspective: 1200px; }
+
+.cartao-produto__media {
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(.2, .6, .3, 1),
+              box-shadow 280ms cubic-bezier(.2, .6, .3, 1);
+}
+
+.cartao-produto:hover .cartao-produto__media {
+  box-shadow: 0 18px 40px rgba(28, 28, 26, .18);
+}
+
+@media (prefers-color-scheme: dark) {
+  .cartao-produto:hover .cartao-produto__media {
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .com-animacoes [data-revelar] { opacity: 1; transform: none; }
+  .cartao-produto__media { transition: none; }
+  .tela-3d { transition: none; }
+}
+
+/* A grelha segue-se logo ao banner 3D: menos ar entre os dois. */
+.cabecalho-loja + .seccao { padding-top: clamp(2rem, 4vw, 3.25rem); }
+
+/* O nome "Atlantic" é comprido: no telemóvel encolhe para não bater no
+   carrinho e no menu. */
+@media (max-width: 720px) {
+  .cabecalho__interior .marca {
+    font-size: 1.05rem;
+    letter-spacing: .16em;
+    gap: .5rem;
+  }
+
+  .cabecalho__interior .marca img { width: 26px; height: 26px; }
+  .acoes-cabecalho { gap: .25rem; }
+  .icone-botao { padding: .5rem .45rem; font-size: .72rem; letter-spacing: .08em; }
+}
+
+@media (max-width: 400px) {
+  .cabecalho__interior .marca { font-size: .95rem; letter-spacing: .1em; }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Peça — VERTA</title>
+<title>Peça — ATLANTIC</title>
 <meta name="description" content="Detalhe da peça: composição, cuidados, tamanhos e origem do tecido.">
 <link rel="icon" href="assets/img/logo.svg">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -17,7 +17,7 @@
   <div class="envolve cabecalho__interior">
     <a class="marca" href="index.html">
       <img src="assets/img/logo.svg" alt="" width="30" height="30">
-      Verta
+      Atlantic
     </a>
 
     <nav class="navegacao" id="navegacao" aria-label="Navegação principal">
@@ -54,14 +54,14 @@
 
   <section class="seccao seccao--tom">
     <div class="envolve">
-      <div class="cabecalho-seccao">
+      <div class="cabecalho-seccao" data-revelar>
         <div>
           <p class="chapeu">Também podes gostar</p>
           <h2>No mesmo espírito</h2>
         </div>
         <a class="ligacao-seta" href="loja.html">Ver tudo</a>
       </div>
-      <div class="grelha-produtos" id="relacionados"></div>
+      <div class="grelha-produtos" id="relacionados" data-revelar-grupo></div>
     </div>
   </section>
 </main>
@@ -72,7 +72,7 @@
       <div>
         <a class="marca" href="index.html" style="margin-bottom:1rem">
           <img src="assets/img/logo.svg" alt="" width="30" height="30">
-          Verta
+          Atlantic
         </a>
         <p style="max-width:26ch;color:var(--tinta-suave);font-size:.92rem">
           Rua das Pirâmides 14, Aveiro · Atelier aberto às quintas, das 10h às 18h.
@@ -105,7 +105,7 @@
       </div>
     </div>
     <div class="rodape__nota">
-      <span>© <span data-ano>2026</span> Verta. Site de demonstração.</span>
+      <span>© <span data-ano>2026</span> Atlantic. Site de demonstração.</span>
       <span>Feito em Aveiro, Portugal.</span>
     </div>
   </div>
@@ -128,6 +128,8 @@
 </aside>
 
 <script src="assets/js/produtos.js"></script>
+<script src="assets/js/tecido3d.js"></script>
+<script src="assets/js/animacoes.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

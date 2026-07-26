@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A marca — VERTA</title>
+<title>A marca — ATLANTIC</title>
 <meta name="description" content="Quem somos, como escolhemos os tecidos e com que oficinas portuguesas trabalhamos.">
 <link rel="icon" href="assets/img/logo.svg">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -17,7 +17,7 @@
   <div class="envolve cabecalho__interior">
     <a class="marca" href="index.html">
       <img src="assets/img/logo.svg" alt="" width="30" height="30">
-      Verta
+      Atlantic
     </a>
 
     <nav class="navegacao" id="navegacao" aria-label="Navegação principal">
@@ -47,7 +47,7 @@
       <p class="chapeu">A marca</p>
       <h1 style="max-width:16ch">Doze peças por estação. Nem mais uma.</h1>
       <p class="entrada">
-        A Verta nasceu em 2019 numa garagem em Ílhavo, quando percebemos que
+        A Atlantic nasceu em 2019 numa garagem em Ílhavo, quando percebemos que
         as fábricas onde o mundo inteiro manda produzir ficavam a vinte
         minutos de nossa casa — e que ninguém nos falava delas.
       </p>
@@ -81,14 +81,14 @@
 
   <section class="seccao" id="oficinas">
     <div class="envolve">
-      <div class="cabecalho-seccao">
+      <div class="cabecalho-seccao" data-revelar>
         <div>
           <p class="chapeu">Produção</p>
           <h2>As cinco oficinas</h2>
         </div>
         <a class="ligacao-seta" href="loja.html">Ver o resultado</a>
       </div>
-      <div class="grelha-cartoes">
+      <div class="grelha-cartoes" data-revelar-grupo>
         <article class="cartao">
           <h3>Barcelos</h3>
           <p>Malhas. Dezoito pessoas, teares circulares e retilíneos. Connosco desde 2019.</p>
@@ -115,13 +115,13 @@
 
   <section class="seccao seccao--tom">
     <div class="envolve">
-      <div class="cabecalho-seccao">
+      <div class="cabecalho-seccao" data-revelar>
         <div>
           <p class="chapeu">Em números</p>
           <h2>Onde estamos hoje</h2>
         </div>
       </div>
-      <div class="grelha-cartoes">
+      <div class="grelha-cartoes" data-revelar-grupo>
         <article class="cartao">
           <span class="numero">100 km</span>
           <h3>Distância máxima</h3>
@@ -147,7 +147,7 @@
   </section>
 
   <section class="seccao">
-    <div class="envolve citacao">
+    <div class="envolve citacao" data-revelar>
       <blockquote>
         “Se uma peça não sobreviver a cinco anos de uso, não é barata —
         é só um adiamento.”
@@ -180,7 +180,7 @@
       <div>
         <a class="marca" href="index.html" style="margin-bottom:1rem">
           <img src="assets/img/logo.svg" alt="" width="30" height="30">
-          Verta
+          Atlantic
         </a>
         <p style="max-width:26ch;color:var(--tinta-suave);font-size:.92rem">
           Rua das Pirâmides 14, Aveiro · Atelier aberto às quintas, das 10h às 18h.
@@ -213,7 +213,7 @@
       </div>
     </div>
     <div class="rodape__nota">
-      <span>© <span data-ano>2026</span> Verta. Site de demonstração.</span>
+      <span>© <span data-ano>2026</span> Atlantic. Site de demonstração.</span>
       <span>Feito em Aveiro, Portugal.</span>
     </div>
   </div>
@@ -236,6 +236,8 @@
 </aside>
 
 <script src="assets/js/produtos.js"></script>
+<script src="assets/js/tecido3d.js"></script>
+<script src="assets/js/animacoes.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

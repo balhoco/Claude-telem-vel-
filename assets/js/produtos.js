@@ -1,16 +1,16 @@
-/* Catalogo da VERTA. Partilhado pela loja, pela pagina de produto e pelo
+/* Catalogo da ATLANTIC. Partilhado pela loja, pela pagina de produto e pelo
    carrinho. Precos em euros. */
 
-window.VERTA_PRODUTOS = [
+window.ATLANTIC_PRODUTOS = [
   {
-    id: "camisola-atlantico",
-    nome: "Camisola Atlântico",
+    id: "camisola-mare",
+    nome: "Camisola Maré",
     categoria: "malhas",
     categoriaNome: "Malhas",
     preco: 129,
     precoAntigo: null,
     etiqueta: "Novo",
-    imagem: "assets/img/p-camisola-atlantico.svg",
+    imagem: "assets/img/p-camisola-mare.svg",
     tamanhos: ["XS", "S", "M", "L", "XL"],
     esgotados: ["XS"],
     resumo: "Malha grossa de lã merino, tricotada em Barcelos.",
@@ -196,7 +196,7 @@ window.VERTA_PRODUTOS = [
   },
 ];
 
-window.VERTA_CATEGORIAS = [
+window.ATLANTIC_CATEGORIAS = [
   { id: "todos", nome: "Tudo" },
   { id: "essenciais", nome: "Essenciais" },
   { id: "malhas", nome: "Malhas" },

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loja — VERTA</title>
-<meta name="description" content="Toda a coleção VERTA: malhas, casacos, essenciais, calças, vestidos e acessórios feitos em Portugal.">
+<title>Loja — ATLANTIC</title>
+<meta name="description" content="Toda a coleção ATLANTIC: malhas, casacos, essenciais, calças, vestidos e acessórios feitos em Portugal.">
 <link rel="icon" href="assets/img/logo.svg">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -17,7 +17,7 @@
   <div class="envolve cabecalho__interior">
     <a class="marca" href="index.html">
       <img src="assets/img/logo.svg" alt="" width="30" height="30">
-      Verta
+      Atlantic
     </a>
 
     <nav class="navegacao" id="navegacao" aria-label="Navegação principal">
@@ -41,16 +41,24 @@
 </header>
 
 <main id="conteudo">
+  <section class="cabecalho-loja" id="cabecalho-loja">
+    <canvas class="tela-3d" id="tela-loja" aria-hidden="true"></canvas>
+    <div class="cabecalho-loja__vidro"></div>
+    <div class="envolve">
+      <div class="cabecalho-loja__texto">
+        <p class="chapeu" data-revelar>Coleção Outono · Inverno</p>
+        <h1 data-revelar style="--atraso:90ms">A loja</h1>
+        <p class="entrada" data-revelar style="--atraso:180ms">
+          Dez peças de cada vez. Cada uma fica em catálogo até deixar de fazer
+          sentido — não até chegar a estação seguinte.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <section class="seccao">
     <div class="envolve">
-      <p class="chapeu">Coleção Outono · Inverno</p>
-      <h1>A loja</h1>
-      <p class="entrada">
-        Dez peças de cada vez. Cada uma fica em catálogo até deixar de fazer
-        sentido — não até chegar a estação seguinte.
-      </p>
-
-      <div class="barra-filtros" style="margin-top:2.5rem">
+      <div class="barra-filtros">
         <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoria"></div>
         <label class="ordenar" for="ordenar">
           Ordenar
@@ -64,7 +72,7 @@
       </div>
 
       <p class="contagem" id="contagem" aria-live="polite"></p>
-      <div class="grelha-produtos" id="grelha-loja"></div>
+      <div class="grelha-produtos" id="grelha-loja" data-revelar-grupo></div>
     </div>
   </section>
 </main>
@@ -75,7 +83,7 @@
       <div>
         <a class="marca" href="index.html" style="margin-bottom:1rem">
           <img src="assets/img/logo.svg" alt="" width="30" height="30">
-          Verta
+          Atlantic
         </a>
         <p style="max-width:26ch;color:var(--tinta-suave);font-size:.92rem">
           Rua das Pirâmides 14, Aveiro · Atelier aberto às quintas, das 10h às 18h.
@@ -108,7 +116,7 @@
       </div>
     </div>
     <div class="rodape__nota">
-      <span>© <span data-ano>2026</span> Verta. Site de demonstração.</span>
+      <span>© <span data-ano>2026</span> Atlantic. Site de demonstração.</span>
       <span>Feito em Aveiro, Portugal.</span>
     </div>
   </div>
@@ -131,6 +139,8 @@
 </aside>
 
 <script src="assets/js/produtos.js"></script>
+<script src="assets/js/tecido3d.js"></script>
+<script src="assets/js/animacoes.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

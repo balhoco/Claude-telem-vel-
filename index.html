@@ -3,13 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VERTA — Roupa feita para durar</title>
-<meta name="description" content="VERTA é uma marca de roupa portuguesa: peças essenciais, tecidos naturais e produção em oficinas do norte de Portugal.">
+<title>ATLANTIC — Roupa feita para durar</title>
+<meta name="description" content="ATLANTIC é uma marca de roupa portuguesa: peças essenciais, tecidos naturais e produção em oficinas do norte de Portugal.">
 <link rel="icon" href="assets/img/logo.svg">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 <a class="saltar-conteudo" href="#conteudo">Saltar para o conteúdo</a>
+
+<div class="cortina" id="cortina" role="presentation">
+  <div class="cortina__interior">
+    <img class="cortina__marca" src="assets/img/logo.svg" alt="" width="62" height="62">
+    <p class="cortina__nome">Atlantic</p>
+    <span class="cortina__linha"></span>
+    <p class="cortina__nota">Roupa feita para durar</p>
+  </div>
+</div>
 
 <p class="aviso-topo">Envio grátis em Portugal acima de 75 € · Devoluções até 30 dias</p>
 
@@ -17,7 +26,7 @@
   <div class="envolve cabecalho__interior">
     <a class="marca" href="index.html">
       <img src="assets/img/logo.svg" alt="" width="30" height="30">
-      Verta
+      Atlantic
     </a>
 
     <nav class="navegacao" id="navegacao" aria-label="Navegação principal">
@@ -42,19 +51,20 @@
 
 <main id="conteudo">
 
-  <section class="hero">
+  <section class="hero" id="hero">
     <img class="hero__imagem" src="assets/img/hero.svg" alt="" width="1600" height="1100">
+    <canvas class="tela-3d" id="tela-hero" aria-hidden="true"></canvas>
     <div class="hero__vidro"></div>
     <div class="envolve">
       <div class="hero__texto">
-      <p class="chapeu">Coleção Outono · Inverno</p>
-      <h1>Roupa que envelhece bem.</h1>
-      <p class="entrada">
+      <p class="chapeu" data-revelar>Coleção Outono · Inverno</p>
+      <h1 data-revelar style="--atraso:90ms">Roupa que envelhece bem.</h1>
+      <p class="entrada" data-revelar style="--atraso:180ms">
         Doze peças por estação, feitas em oficinas a menos de cem quilómetros
         do nosso atelier em Aveiro. Sem tendências, sem saldos permanentes,
         sem peças que duram uma época.
       </p>
-      <div class="hero__acoes">
+      <div class="hero__acoes" data-revelar style="--atraso:270ms">
         <a class="botao" href="loja.html">Ver a coleção</a>
         <a class="botao botao--vazio" href="sobre.html">Como fazemos</a>
       </div>
@@ -75,21 +85,21 @@
 
   <section class="seccao">
     <div class="envolve">
-      <div class="cabecalho-seccao">
+      <div class="cabecalho-seccao" data-revelar>
         <div>
           <p class="chapeu">Seleção</p>
           <h2>Peças em destaque</h2>
         </div>
         <a class="ligacao-seta" href="loja.html">Ver tudo</a>
       </div>
-      <div class="grelha-produtos" id="destaques"></div>
+      <div class="grelha-produtos" id="destaques" data-revelar-grupo></div>
     </div>
   </section>
 
   <section class="seccao seccao--tom">
-    <div class="envolve duas-colunas">
+    <div class="envolve duas-colunas" data-revelar-grupo>
       <div class="duas-colunas__media">
-        <img src="assets/img/atelier.svg" alt="Ilustração do atelier da Verta em Aveiro"
+        <img src="assets/img/atelier.svg" alt="Ilustração do atelier da Atlantic em Aveiro"
           width="1200" height="900">
       </div>
       <div>
@@ -113,7 +123,7 @@
   </section>
 
   <section class="seccao">
-    <div class="envolve citacao">
+    <div class="envolve citacao" data-revelar>
       <blockquote>
         “Comprei a camisola há três invernos. Continua a ser a primeira coisa
         que tiro do armário quando arrefece.”
@@ -124,13 +134,13 @@
 
   <section class="seccao seccao--tom">
     <div class="envolve">
-      <div class="cabecalho-seccao">
+      <div class="cabecalho-seccao" data-revelar>
         <div>
           <p class="chapeu">Compromissos</p>
           <h2>O que fazemos diferente</h2>
         </div>
       </div>
-      <div class="grelha-cartoes">
+      <div class="grelha-cartoes" data-revelar-grupo>
         <article class="cartao">
           <span class="numero">01</span>
           <h3>Reparamos o que vendemos</h3>
@@ -186,7 +196,7 @@
       <div>
         <a class="marca" href="index.html" style="margin-bottom:1rem">
           <img src="assets/img/logo.svg" alt="" width="30" height="30">
-          Verta
+          Atlantic
         </a>
         <p style="max-width:26ch;color:var(--tinta-suave);font-size:.92rem">
           Rua das Pirâmides 14, Aveiro · Atelier aberto às quintas, das 10h às 18h.
@@ -219,7 +229,7 @@
       </div>
     </div>
     <div class="rodape__nota">
-      <span>© <span data-ano>2026</span> Verta. Site de demonstração.</span>
+      <span>© <span data-ano>2026</span> Atlantic. Site de demonstração.</span>
       <span>Feito em Aveiro, Portugal.</span>
     </div>
   </div>
@@ -242,6 +252,8 @@
 </aside>
 
 <script src="assets/js/produtos.js"></script>
+<script src="assets/js/tecido3d.js"></script>
+<script src="assets/js/animacoes.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

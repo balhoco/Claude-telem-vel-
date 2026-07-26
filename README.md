@@ -1,4 +1,4 @@
-# VERTA — site de marca de roupa
+# ATLANTIC — site de marca de roupa
 
 Site estático completo para uma marca de roupa fictícia portuguesa. Sem
 dependências, sem build: são ficheiros HTML, CSS e JavaScript que abrem
@@ -13,6 +13,27 @@ diretamente no browser.
 | `produto.html`  | Ficha de produto (`?id=camisola-atlantico`), tamanhos, sugestões|
 | `sobre.html`    | A marca, matéria-prima, oficinas, números                       |
 | `contacto.html` | Formulário, guia de tamanhos e perguntas frequentes             |
+
+## 3D e animações
+
+- **Tecido em 3D** no hero da página inicial e no cabeçalho da loja: WebGL
+  escrito de raiz em `assets/js/tecido3d.js`, sem bibliotecas. Um pano
+  subdividido ondula com sinusoides sobrepostas no vertex shader; a normal é
+  calculada por diferenças finitas, o que faz a luz correr sobre o tecido.
+  Reage ao ponteiro e tem uma animação de entrada de ~2 s.
+- **Cortina de entrada** na primeira visita de cada sessão: a marca aparece,
+  a linha cresce e a cortina levanta. Salta-se com um clique ou uma tecla.
+- **Revelação ao deslizar**: secções e cartões sobem e aparecem em cascata
+  quando entram no ecrã.
+- **Cartões de produto inclinam em 3D** conforme a posição do rato.
+
+Tudo isto tem alternativa: sem WebGL fica a ilustração fixa do hero; sem
+`IntersectionObserver` o conteúdo aparece logo; e com `prefers-reduced-motion`
+ligado no sistema não há cortina, nem cascata, nem inclinação, e o tecido
+desenha um único fotograma parado. O CSS só esconde o conteúdo depois de o
+JavaScript confirmar que está a correr, por isso uma falha de script nunca
+deixa a página em branco. As cenas 3D também param sozinhas quando saem do
+ecrã ou o separador fica escondido.
 
 ## Funcionalidades
 
@@ -43,6 +64,8 @@ Um servidor é necessário porque a ficha de produto lê o `id` do URL.
 ```
 assets/css/style.css     folha de estilos única
 assets/js/produtos.js    catálogo (preços, tamanhos, textos)
+assets/js/tecido3d.js    motor WebGL do tecido 3D
+assets/js/animacoes.js   cortina, revelação ao deslizar, inclinação dos cartões
 assets/js/main.js        carrinho, filtros, ficha de produto, formulários
 assets/img/*.svg         ilustrações geradas
 tools/gerar-imagens.py   gera as imagens SVG a partir das silhuetas

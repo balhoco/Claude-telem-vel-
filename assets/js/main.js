@@ -1,14 +1,14 @@
-/* VERTA — comportamento partilhado por todas as paginas.
+/* ATLANTIC — comportamento partilhado por todas as paginas.
    Sem dependencias externas: menu, carrinho em localStorage, grelha da loja,
    pagina de produto e formularios. */
 
 (function () {
   "use strict";
 
-  var CHAVE_CARRINHO = "verta:carrinho";
+  var CHAVE_CARRINHO = "atlantic:carrinho";
   var ENVIO_GRATIS = 75;
-  var produtos = window.VERTA_PRODUTOS || [];
-  var categorias = window.VERTA_CATEGORIAS || [];
+  var produtos = window.ATLANTIC_PRODUTOS || [];
+  var categorias = window.ATLANTIC_CATEGORIAS || [];
 
   /* --- Utilitarios ----------------------------------------------------- */
 
@@ -296,6 +296,39 @@
     );
   }
 
+  /* Avisa o módulo de animações de que há cartões novos no DOM. */
+  function animarNovos(raiz, imediato) {
+    if (window.AtlanticAnim) {
+      window.AtlanticAnim.observar(raiz, { imediato: !!imediato });
+    }
+  }
+
+  /* --- Tecido em 3D ----------------------------------------------------- */
+
+  function ligarTecido3D() {
+    if (!window.AtlanticTecido3D) return;
+
+    var hero = $("#tela-hero");
+    if (hero && window.AtlanticTecido3D.montar(hero, {
+      corA: "#28313a",
+      corB: "#c3b9a4",
+      corLuz: "#f6f2e8",
+    })) {
+      var seccao = $("#hero");
+      if (seccao) seccao.classList.add("tem-3d");
+    }
+
+    var loja = $("#tela-loja");
+    if (loja) {
+      window.AtlanticTecido3D.montar(loja, {
+        corA: "#4a3f35",
+        corB: "#cbb99c",
+        corLuz: "#f6f2e8",
+        amplitude: 0.85,
+      });
+    }
+  }
+
   /* --- Pagina inicial --------------------------------------------------- */
 
   function ligarDestaques() {
@@ -303,6 +336,7 @@
     if (!alvo) return;
     var destaque = produtos.slice(0, 4);
     alvo.innerHTML = destaque.map(cartaoProduto).join("");
+    animarNovos(alvo);
   }
 
   /* --- Loja ------------------------------------------------------------- */
@@ -351,6 +385,8 @@
 
     if (ordenar) ordenar.addEventListener("change", desenhar);
 
+    var primeiroDesenho = true;
+
     function desenhar() {
       var visiveis = produtos.filter(function (produto) {
         return categoriaAtiva === "todos" || produto.categoria === categoriaAtiva;
@@ -373,6 +409,11 @@
         contagem.textContent =
           visiveis.length + (visiveis.length === 1 ? " peça" : " peças");
       }
+
+      /* No primeiro desenho a grelha entra em cascata à medida que aparece;
+         depois de um filtro, aparece já. */
+      animarNovos(grelha, !primeiroDesenho);
+      primeiroDesenho = false;
     }
 
     desenhar();
@@ -395,7 +436,7 @@
       return;
     }
 
-    document.title = produto.nome + " — VERTA";
+    document.title = produto.nome + " — ATLANTIC";
     var meta = $('meta[name="description"]');
     if (meta) meta.setAttribute("content", produto.resumo);
 
@@ -489,6 +530,7 @@
         )
         .slice(0, 4);
       relacionados.innerHTML = sugestoes.map(cartaoProduto).join("");
+      animarNovos(relacionados);
     }
   }
 
@@ -521,6 +563,7 @@
   function iniciar() {
     ligarMenu();
     ligarGaveta();
+    ligarTecido3D();
     ligarDestaques();
     ligarLoja();
     ligarProduto();

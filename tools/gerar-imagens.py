@@ -71,7 +71,7 @@ SILHUETAS = {
 
 # Cada produto: (silhueta, fundo, cor da peca, cor do traco)
 PRODUTOS = {
-    "p-camisola-atlantico": ("camisola", "#e8e2d8", "#2f3a3f", "#f4f1ea"),
+    "p-camisola-mare": ("camisola", "#e8e2d8", "#2f3a3f", "#f4f1ea"),
     "p-tshirt-linha": ("tshirt", "#f1ece3", "#ffffff", "#1c1c1a"),
     "p-hoodie-nevoeiro": ("hoodie", "#dfe3e1", "#8d9691", "#f7f6f2"),
     "p-casaco-ourique": ("casaco", "#e6ddd1", "#4a3f35", "#efe7da"),
@@ -168,9 +168,10 @@ TECIDO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role=
 
 LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
   <rect width="64" height="64" rx="14" fill="#1c1c1a"/>
-  <path d="M16,20 L32,46 L48,20" fill="none" stroke="#f4f1ea" stroke-width="6"
-    stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M24,20 L40,20" stroke="#c8a06a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M13,26 C19,17 25,35 32,26 C39,17 45,35 51,26" fill="none"
+    stroke="#f4f1ea" stroke-width="5" stroke-linecap="round"/>
+  <path d="M13,41 C19,32 25,50 32,41 C39,32 45,50 51,41" fill="none"
+    stroke="#c8a06a" stroke-width="5" stroke-linecap="round"/>
 </svg>
 """
 
