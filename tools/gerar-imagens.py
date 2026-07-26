@@ -166,29 +166,15 @@ TECIDO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role=
 </svg>
 """
 
+# O logotipo e' so o nome; para o icone do separador, onde uma palavra nao
+# cabe, fica o A da marca.
 LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
   <rect width="64" height="64" rx="14" fill="#1c1c1a"/>
-  <g fill="none" stroke="#f4f1ea" stroke-width="4.4" stroke-linecap="round">
-    <path d="M32,9 L32,54"/>
-    <path d="M16,31 C15,22 14,17 13,12"/>
-    <path d="M48,31 C49,22 50,17 51,12"/>
+  <g fill="none" stroke="#f4f1ea" stroke-width="5" stroke-linecap="round"
+    stroke-linejoin="round">
+    <path d="M15,50 L32,14 L49,50"/>
+    <path d="M22,37 L42,37"/>
   </g>
-  <path d="M16,31 L48,31" fill="none" stroke="#c8a06a" stroke-width="4.4"
-    stroke-linecap="round"/>
-</svg>
-"""
-
-
-# O tridente sozinho, sem a chapa escura: usado na abertura da loja, por
-# cima do mar.
-TRIDENTE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 104" role="img">
-  <g fill="none" stroke="#f4f1ea" stroke-width="5.4" stroke-linecap="round">
-    <path d="M36,8 L36,97"/>
-    <path d="M15,35 C13,25 11,17 9,8"/>
-    <path d="M57,35 C59,25 61,17 63,8"/>
-  </g>
-  <path d="M15,35 L57,35" fill="none" stroke="#c8a06a" stroke-width="5.4"
-    stroke-linecap="round"/>
 </svg>
 """
 
@@ -208,7 +194,6 @@ def main():
     escrever("atelier.svg", ATELIER)
     escrever("tecido.svg", TECIDO)
     escrever("logo.svg", LOGO)
-    escrever("tridente.svg", TRIDENTE)
 
 
 if __name__ == "__main__":

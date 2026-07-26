@@ -259,17 +259,38 @@ p { margin: 0 0 1.1em; }
   min-height: 74px;
 }
 
+/* O logotipo e' o nome. Onde ha espaco leva a risca e o ano por baixo;
+   no cabecalho fica so a palavra, que a essa altura ja' e' reconhecivel. */
 .marca {
-  display: flex;
-  align-items: center;
-  gap: .65rem;
+  display: inline-block;
   font-family: var(--serif);
   font-size: 1.45rem;
   letter-spacing: .3em;
+  text-indent: .3em;
   text-transform: uppercase;
+  line-height: 1.1;
 }
 
-.marca img { width: 30px; height: 30px; border-radius: 8px; }
+.marca--completa {
+  display: inline-grid;
+  justify-items: center;
+  gap: .34em;
+}
+
+.marca__risco {
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  opacity: .4;
+}
+
+.marca__est {
+  font-family: var(--sans);
+  font-size: .3em;
+  letter-spacing: .3em;
+  text-indent: .3em;
+  opacity: .68;
+}
 
 .navegacao ul {
   display: flex;
@@ -1132,12 +1153,6 @@ body.com-cortina { overflow: hidden; }
   filter: drop-shadow(0 10px 28px rgba(4, 14, 19, .75));
 }
 
-.cortina__tridente {
-  width: clamp(52px, 9vw, 78px);
-  height: auto;
-  opacity: 0;
-}
-
 .cortina__nome {
   font-family: var(--serif);
   font-size: clamp(1.9rem, 6vw, 3rem);
@@ -1152,7 +1167,7 @@ body.com-cortina { overflow: hidden; }
 .cortina__linha {
   width: 0;
   height: 1px;
-  background: #c8a06a;
+  background: rgba(246, 242, 232, .55);
 }
 
 .cortina__nota {
@@ -1178,25 +1193,16 @@ body.com-cortina { overflow: hidden; }
 
 /* A marca so' sobe quando as duas vagas batem uma na outra: quem manda e'
    o JavaScript, que sabe o instante do embate. */
-.cortina.marca-a-surgir .cortina__tridente {
-  animation: surgir-tridente 1200ms cubic-bezier(.16, .9, .3, 1) both;
-}
-
 .cortina.marca-a-surgir .cortina__nome {
-  animation: surgir-nome 1300ms cubic-bezier(.16, .9, .3, 1) 220ms both;
+  animation: surgir-nome 1300ms cubic-bezier(.16, .9, .3, 1) both;
 }
 
 .cortina.marca-a-surgir .cortina__linha {
-  animation: crescer-linha 900ms cubic-bezier(.4, 0, .2, 1) 700ms both;
+  animation: crescer-linha 900ms cubic-bezier(.4, 0, .2, 1) 480ms both;
 }
 
 .cortina.marca-a-surgir .cortina__nota {
-  animation: surgir-nota 800ms ease 1000ms both;
-}
-
-@keyframes surgir-tridente {
-  from { opacity: 0; transform: translateY(60px) scale(.78); }
-  to   { opacity: 1; transform: none; }
+  animation: surgir-nota 800ms ease 780ms both;
 }
 
 @keyframes surgir-nome {
@@ -1262,16 +1268,15 @@ body.com-cortina { overflow: hidden; }
   .cabecalho__interior .marca {
     font-size: 1.05rem;
     letter-spacing: .16em;
-    gap: .5rem;
+    text-indent: .16em;
   }
 
-  .cabecalho__interior .marca img { width: 26px; height: 26px; }
   .acoes-cabecalho { gap: .25rem; }
   .icone-botao { padding: .5rem .45rem; font-size: .72rem; letter-spacing: .08em; }
 }
 
 @media (max-width: 400px) {
-  .cabecalho__interior .marca { font-size: .95rem; letter-spacing: .1em; }
+  .cabecalho__interior .marca { font-size: .95rem; letter-spacing: .1em; text-indent: .1em; }
 }
 
 /* --- Abertura da loja: a marca sai do embate das vagas ------------------- */
@@ -1300,11 +1305,6 @@ body.com-cortina { overflow: hidden; }
   filter: drop-shadow(0 8px 22px rgba(6, 20, 26, .6));
 }
 
-.selo-loja__tridente {
-  width: clamp(46px, 6vw, 72px);
-  height: auto;
-}
-
 .selo-loja__nome {
   margin: 0;
   font-family: var(--serif);
@@ -1315,17 +1315,31 @@ body.com-cortina { overflow: hidden; }
   color: #f6f2e8;
 }
 
-.selo-loja.esta-a-surgir .selo-loja__tridente {
-  animation: selo-tridente 1100ms cubic-bezier(.16, .9, .3, 1) both;
+.selo-loja__risco {
+  width: 100%;
+  height: 1px;
+  background: rgba(246, 242, 232, .55);
+}
+
+.selo-loja__est {
+  margin: 0;
+  font-size: .72rem;
+  letter-spacing: .26em;
+  text-indent: .26em;
+  text-transform: uppercase;
+  color: rgba(246, 242, 232, .78);
 }
 
 .selo-loja.esta-a-surgir .selo-loja__nome {
-  animation: selo-nome 1200ms cubic-bezier(.16, .9, .3, 1) 200ms both;
+  animation: selo-nome 1200ms cubic-bezier(.16, .9, .3, 1) both;
 }
 
-@keyframes selo-tridente {
-  from { opacity: 0; transform: translateY(54px) scale(.8); }
-  to   { opacity: 1; transform: none; }
+.selo-loja.esta-a-surgir .selo-loja__risco {
+  animation: crescer-linha 800ms cubic-bezier(.4, 0, .2, 1) 420ms both;
+}
+
+.selo-loja.esta-a-surgir .selo-loja__est {
+  animation: surgir-nota 700ms ease 700ms both;
 }
 
 @keyframes selo-nome {

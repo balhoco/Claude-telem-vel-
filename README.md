@@ -29,7 +29,7 @@ diretamente no browser.
   nasce da inclinação da superfície, que é onde a água rebenta.
 
 - **Abertura do site**: a página abre no mar. Duas vagas batem uma na outra,
-  o tridente sobe da água com o nome da marca, e a cortina levanta. Corre a
+  o nome da marca sobe da água, e a cortina levanta. Corre a
   cada carregamento — como trocar de página não recarrega o documento, não se
   repete a cada clique na navegação — e salta-se com um toque ou uma tecla.
 - **Revelação ao deslizar**: secções e cartões sobem e aparecem em cascata
@@ -49,6 +49,17 @@ desenha um único fotograma parado. O CSS só esconde o conteúdo depois de o
 JavaScript confirmar que está a correr, por isso uma falha de script nunca
 deixa a página em branco. As cenas 3D também param sozinhas quando saem do
 ecrã ou o separador fica escondido.
+
+## Logótipo
+
+O logótipo é só o nome: `ATLANTIC`, uma risca fina e `Est · 2023` por baixo.
+Não é uma imagem — é texto com CSS (`.marca`), por isso fica nítido em
+qualquer ecrã e acompanha o tema. Onde há espaço leva a risca e o ano
+(`.marca--completa`, no rodapé, na abertura e no selo da loja); no cabeçalho
+fica só a palavra.
+
+A única imagem de marca é `assets/img/logo.svg`, o "A" para o ícone do
+separador — onde uma palavra não cabe.
 
 ## Funcionalidades
 
