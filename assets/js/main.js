@@ -339,7 +339,7 @@
 
     montar($("#tela-hero"), {
       modo: "tecido",
-      corA: "#28313a",
+      corA: "#3d4b54",
       corB: "#c3b9a4",
       corLuz: "#f6f2e8",
       aoMontar: function () {

@@ -3,7 +3,7 @@
    Três peças independentes, todas desligadas se o utilizador tiver
    "prefers-reduced-motion" ligado no sistema:
 
-     1. cortina  — abertura da marca na primeira visita de cada sessão;
+     1. cortina  — abertura: o mar abre-se e a marca sai da água;
      2. revelar  — conteúdo que sobe e aparece ao entrar no ecrã;
      3. inclinar — cartões de produto que rodam em 3D com o ponteiro.
 
@@ -12,8 +12,6 @@
 
 window.AtlanticAnim = (function () {
   "use strict";
-
-  var CHAVE_CORTINA = "atlantic:cortina";
 
   var menosMovimento = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,53 +22,73 @@ window.AtlanticAnim = (function () {
     );
   }
 
-  /* --- 1. Cortina de entrada -------------------------------------------- */
+  /* --- 1. Cortina de entrada: o mar -------------------------------------- */
 
+  /* A abertura corre em cada carregamento da pagina, nao uma vez por sessao:
+     e' o cartao de visita da marca. Como trocar de pagina nao recarrega o
+     documento, tambem nao se repete a cada clique na navegacao. Um toque ou
+     uma tecla saltam-na. */
   function cortina() {
     var no = document.getElementById("cortina");
     if (!no) return;
 
-    var jaVista = false;
-    try {
-      jaVista = sessionStorage.getItem(CHAVE_CORTINA) === "1";
-    } catch (erro) {
-      jaVista = false;
-    }
-
-    if (menosMovimento || jaVista) {
+    if (menosMovimento) {
       no.parentNode.removeChild(no);
       return;
     }
 
-    try {
-      sessionStorage.setItem(CHAVE_CORTINA, "1");
-    } catch (erro) {
-      /* modo privado: a cortina volta a aparecer, não é grave */
-    }
-
     document.body.classList.add("com-cortina");
-    no.classList.add("esta-a-entrar");
+
+    var saiu = false;
 
     function levantar() {
+      if (saiu) return;
+      saiu = true;
+      window.clearTimeout(limite);
       no.classList.add("esta-a-sair");
       document.body.classList.remove("com-cortina");
       window.setTimeout(function () {
         if (no.parentNode) no.parentNode.removeChild(no);
-      }, 900);
+      }, 1100);
     }
 
-    var temporizador = window.setTimeout(levantar, 1900);
-
-    /* Quem não quiser esperar salta com um clique ou uma tecla. */
-    function saltar() {
-      window.clearTimeout(temporizador);
-      levantar();
+    function mostrarMarca() {
+      no.classList.add("marca-a-surgir");
+      /* Tempo para a marca assentar antes de dar lugar ao site. */
+      window.setTimeout(levantar, 2300);
     }
-    no.addEventListener("click", saltar);
+
+    /* Se por alguma razao o mar nao arrancar, a cortina nao pode ficar
+       eternamente a tapar o site. */
+    var limite = window.setTimeout(function () {
+      no.classList.add("marca-a-surgir");
+      window.setTimeout(levantar, 1800);
+    }, 4200);
+
+    if (window.AtlanticSuperficie3D) {
+      window.AtlanticSuperficie3D.montarQuandoVisivel(
+        document.getElementById("tela-cortina"),
+        {
+          modo: "mar",
+          corFunda: "#07222c",
+          corRasa: "#3f7b84",
+          corCeu: "#8fa7a8",
+          corEspuma: "#eef4f1",
+          corLuz: "#fdf8ec",
+          aoImpacto: function () {
+            window.clearTimeout(limite);
+            mostrarMarca();
+          },
+        }
+      );
+    }
+
+    no.addEventListener("click", levantar);
     document.addEventListener("keydown", function aoTeclar(evento) {
-      if (evento.key === "Escape" || evento.key === "Enter") {
+      if (evento.key === "Escape" || evento.key === "Enter" ||
+          evento.key === " ") {
         document.removeEventListener("keydown", aoTeclar);
-        saltar();
+        levantar();
       }
     });
   }

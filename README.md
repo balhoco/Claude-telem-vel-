@@ -28,8 +28,10 @@ diretamente no browser.
   sério. As duas vagas têm o perfil `sech²` de uma onda solitária, e a espuma
   nasce da inclinação da superfície, que é onde a água rebenta.
 
-- **Cortina de entrada** na primeira visita de cada sessão: a marca aparece,
-  a linha cresce e a cortina levanta. Salta-se com um clique ou uma tecla.
+- **Abertura do site**: a página abre no mar. Duas vagas batem uma na outra,
+  o tridente sobe da água com o nome da marca, e a cortina levanta. Corre a
+  cada carregamento — como trocar de página não recarrega o documento, não se
+  repete a cada clique na navegação — e salta-se com um toque ou uma tecla.
 - **Revelação ao deslizar**: secções e cartões sobem e aparecem em cascata
   quando entram no ecrã.
 - **Cartões de produto inclinam em 3D** conforme a posição do rato.

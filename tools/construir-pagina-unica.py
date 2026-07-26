@@ -57,6 +57,37 @@ def extrair(texto, padrao, nome):
     return achado.group(1)
 
 
+def extrair_elemento(texto, marcador, tag):
+    """Devolve o elemento inteiro que comeca em `marcador`, contando as
+    etiquetas abertas e fechadas ate' encontrar o fecho que lhe corresponde.
+
+    Um regex nao chega: basta um <div> a mais la dentro para passar a apanhar
+    metade do documento — foi assim que o cabecalho apareceu duas vezes.
+    """
+    inicio = texto.find(marcador)
+    if inicio == -1:
+        raise SystemExit("nao encontrei " + marcador)
+
+    abre = re.compile(r"<" + tag + r"(?=[\s>])", re.I)
+    fecha = re.compile(r"</" + tag + r"\s*>", re.I)
+
+    profundidade = 0
+    pos = inicio
+    while True:
+        m_abre = abre.search(texto, pos)
+        m_fecha = fecha.search(texto, pos)
+        if not m_fecha:
+            raise SystemExit("<" + tag + "> sem fecho a partir de " + marcador)
+        if m_abre and m_abre.start() < m_fecha.start():
+            profundidade += 1
+            pos = m_abre.end()
+        else:
+            profundidade -= 1
+            pos = m_fecha.end()
+            if profundidade == 0:
+                return texto[inicio:pos]
+
+
 def reescrever_ligacoes(html):
     """Troca os href das paginas pelas rotas da pagina unica."""
 
@@ -230,12 +261,12 @@ ROTEADOR = """
 def construir():
     indice = ler("index.html")
 
-    cortina = extrair(indice, r'(<div class="cortina".*?</div>\s*</div>)', "cortina")
+    cortina = extrair_elemento(indice, '<div class="cortina"', "div")
     aviso = extrair(indice, r'(<p class="aviso-topo">.*?</p>)', "aviso")
-    cabecalho = extrair(indice, r"(<header class=\"cabecalho\">.*?</header>)", "cabecalho")
-    rodape = extrair(indice, r"(<footer class=\"rodape\">.*?</footer>)", "rodape")
+    cabecalho = extrair_elemento(indice, '<header class="cabecalho">', "header")
+    rodape = extrair_elemento(indice, '<footer class="rodape">', "footer")
     veu = extrair(indice, r'(<div class="veu" id="veu"></div>)', "veu")
-    gaveta = extrair(indice, r"(<aside class=\"gaveta\".*?</aside>)", "gaveta")
+    gaveta = extrair_elemento(indice, '<aside class="gaveta"', "aside")
 
     # Marca cada ligacao da navegacao com a rota a que corresponde.
     for ficheiro, rota in [("index.html", "inicio"), ("loja.html", "loja"),
@@ -281,6 +312,20 @@ def construir():
     html = "\n".join(partes)
     html = reescrever_ligacoes(html)
     html = embutir_imagens(html)
+
+    # Se a extraccao voltar a apanhar de mais, isto denuncia-o logo em vez de
+    # sair um ficheiro com o cabecalho repetido.
+    for marca, esperado in [('<header class="cabecalho">', 1),
+                            ('<p class="aviso-topo">', 1),
+                            ('<footer class="rodape">', 1),
+                            ('<div class="cortina"', 1),
+                            ('<main id="conteudo">', 1),
+                            ('class="pagina"', len(PAGINAS))]:
+        visto = html.count(marca)
+        if visto != esperado:
+            raise SystemExit(
+                "esperava %d de %r, encontrei %d" % (esperado, marca, visto))
+
     return html
 
 
