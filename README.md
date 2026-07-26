@@ -21,8 +21,8 @@ diretamente no browser.
   com sinusoides sobrepostas no vertex shader; a normal é calculada por
   diferenças finitas, o que faz a luz correr sobre o tecido.
 - **Abertura da loja**: ao entrar, duas vagas entram pelos lados, caminham uma
-  para a outra e batem ao centro; do rebentamento sai o tridente com o nome da
-  marca, que fica um momento e devolve a faixa ao cabeçalho. O mar de fundo usa
+  para a outra e batem ao centro; do rebentamento sai o nome da marca, que
+  fica um momento e devolve a faixa ao cabeçalho. O mar de fundo usa
   ondas de Gerstner — a malha não sobe apenas, também se desloca na direção em
   que cada onda viaja, o que afila as cristas e alarga as cavas como na água a
   sério. As duas vagas têm o perfil `sech²` de uma onda solitária, e a espuma
