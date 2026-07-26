@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Junta o site todo num unico ficheiro HTML, para partilhar por link.
+
+Uso: python3 tools/construir-pagina-unica.py [destino.html]
+
+O resultado tem o CSS, o JavaScript e as imagens SVG la dentro, sem pedidos
+a ficheiros externos. As cinco paginas ficam no mesmo documento e o endereco
+escolhe qual se ve: ?p=inicio, ?p=loja, ?p=produto&id=..., ?p=marca,
+?p=contacto. Os parametros que o site ja usava (categoria, id) continuam a
+vir de location.search, por isso o main.js nao precisa de saber de nada.
+"""
+
+import base64
+import io
+import os
+import re
+import sys
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# ordem das paginas: nome da rota -> ficheiro
+PAGINAS = [
+    ("inicio", "index.html"),
+    ("loja", "loja.html"),
+    ("produto", "produto.html"),
+    ("marca", "sobre.html"),
+    ("contacto", "contacto.html"),
+]
+
+ESTILOS = ["assets/css/style.css"]
+GUIOES = [
+    "assets/js/produtos.js",
+    "assets/js/tecido3d.js",
+    "assets/js/animacoes.js",
+    "assets/js/main.js",
+]
+
+# href do site multi-pagina -> rota da pagina unica
+ROTAS = {
+    "index.html": "?p=inicio",
+    "loja.html": "?p=loja",
+    "produto.html": "?p=produto",
+    "sobre.html": "?p=marca",
+    "contacto.html": "?p=contacto",
+}
+
+
+def ler(caminho):
+    with io.open(os.path.join(RAIZ, caminho), encoding="utf-8") as f:
+        return f.read()
+
+
+def extrair(texto, padrao, nome):
+    achado = re.search(padrao, texto, re.S)
+    if not achado:
+        raise SystemExit("nao encontrei " + nome)
+    return achado.group(1)
+
+
+def reescrever_ligacoes(html):
+    """Troca os href das paginas pelas rotas da pagina unica."""
+
+    def troca(m):
+        alvo = m.group(1)
+        ficheiro = alvo.split("?")[0].split("#")[0]
+        if ficheiro not in ROTAS:
+            return m.group(0)
+
+        rota = ROTAS[ficheiro]
+        resto = alvo[len(ficheiro):]
+        consulta = ""
+        ancora = ""
+        if "#" in resto:
+            resto, ancora = resto.split("#", 1)
+            ancora = "#" + ancora
+        if resto.startswith("?"):
+            consulta = "&" + resto[1:]
+        return 'href="' + rota + consulta + ancora + '"'
+
+    return re.sub(r'href="([^"]+)"', troca, html)
+
+
+def embutir_imagens(html):
+    """Troca os caminhos das imagens por data URI, para nao haver pedidos.
+
+    Apanha tanto os src do HTML como os caminhos escritos dentro do
+    JavaScript (o catalogo guarda a imagem de cada peca como texto).
+    """
+
+    def troca(m):
+        caminho = m.group(0)
+        completo = os.path.join(RAIZ, caminho)
+        if not os.path.exists(completo):
+            return caminho
+        with open(completo, "rb") as f:
+            dados = base64.b64encode(f.read()).decode("ascii")
+        return "data:image/svg+xml;base64," + dados
+
+    return re.sub(r"assets/img/[\w.-]+\.svg", troca, html)
+
+
+def escapar_html(texto):
+    """Referencias numericas para tudo o que nao seja ASCII."""
+    return "".join(c if ord(c) < 128 else "&#%d;" % ord(c) for c in texto)
+
+
+def escapar_js(texto):
+    return "".join(c if ord(c) < 128 else "\\u%04x" % ord(c) for c in texto)
+
+
+def escapar_css(texto):
+    return "".join(c if ord(c) < 128 else "\\%06X" % ord(c) for c in texto)
+
+
+ESTILO_ROTEADOR = """
+/* --- Pagina unica: so uma das paginas e' mostrada de cada vez --------- */
+.pagina { display: none; }
+.pagina.esta-visivel { display: block; }
+"""
+
+ROTEADOR = """
+/* Roteador da versao de ficheiro unico. Corre antes do main.js para que
+   as telas 3D da pagina escondida nao cheguem a ser montadas. */
+(function () {
+  "use strict";
+
+  window.ATLANTIC_LIGACOES = {
+    loja: "?p=loja",
+    produto: "?p=produto&id=",
+  };
+
+  var parametros = new URLSearchParams(window.location.search);
+  var pedida = parametros.get("p") || "inicio";
+  var pagina = document.getElementById("rota-" + pedida) ||
+               document.getElementById("rota-inicio");
+
+  var todas = document.querySelectorAll(".pagina");
+  for (var i = 0; i < todas.length; i++) {
+    todas[i].classList.toggle("esta-visivel", todas[i] === pagina);
+  }
+
+  var atual = pagina.id.replace("rota-", "");
+  var ligacoes = document.querySelectorAll(".navegacao a");
+  for (var j = 0; j < ligacoes.length; j++) {
+    var rota = ligacoes[j].getAttribute("data-rota");
+    if (rota === atual) ligacoes[j].setAttribute("aria-current", "page");
+    else ligacoes[j].removeAttribute("aria-current");
+  }
+
+  /* Uma ancora (#oficinas, #envios) so pode ser alcancada depois de a
+     pagina que a contem ficar visivel. */
+  if (window.location.hash) {
+    document.addEventListener("DOMContentLoaded", function () {
+      var alvo = document.querySelector(window.location.hash);
+      if (alvo) alvo.scrollIntoView();
+    });
+  }
+})();
+"""
+
+
+def construir():
+    indice = ler("index.html")
+
+    cortina = extrair(indice, r'(<div class="cortina".*?</div>\s*</div>)', "cortina")
+    aviso = extrair(indice, r'(<p class="aviso-topo">.*?</p>)', "aviso")
+    cabecalho = extrair(indice, r"(<header class=\"cabecalho\">.*?</header>)", "cabecalho")
+    rodape = extrair(indice, r"(<footer class=\"rodape\">.*?</footer>)", "rodape")
+    veu = extrair(indice, r'(<div class="veu" id="veu"></div>)', "veu")
+    gaveta = extrair(indice, r"(<aside class=\"gaveta\".*?</aside>)", "gaveta")
+
+    # Marca cada ligacao da navegacao com a rota a que corresponde.
+    for ficheiro, rota in [("index.html", "inicio"), ("loja.html", "loja"),
+                           ("sobre.html", "marca"), ("contacto.html", "contacto")]:
+        cabecalho = cabecalho.replace(
+            '<a href="' + ficheiro + '"',
+            '<a data-rota="' + rota + '" href="' + ficheiro + '"')
+    cabecalho = re.sub(r'\s*aria-current="page"', "", cabecalho)
+
+    corpos = []
+    for rota, ficheiro in PAGINAS:
+        conteudo = extrair(ler(ficheiro), r'<main id="conteudo">(.*?)</main>',
+                           "main de " + ficheiro)
+        # O prefixo "rota-" evita colidir com ids que ja existem nas paginas
+        # (produto.html tem um #pagina-produto seu).
+        corpos.append(
+            '<div class="pagina" id="rota-' + rota + '">' + conteudo + "</div>"
+        )
+
+    css = "\n".join(ler(c) for c in ESTILOS) + ESTILO_ROTEADOR
+    js = "\n".join(ler(g) for g in GUIOES)
+    # Um "</script>" dentro do codigo fecharia o bloco a meio.
+    js = js.replace("</script", "<\\/script")
+
+    # O ficheiro nao traz <head> proprio — quem o publica e' que o embrulha —
+    # por isso nao ha onde declarar a codificacao. Deixa-se tudo em ASCII e a
+    # questao deixa de existir, venha o ficheiro servido como vier.
+    html_partes = [
+        "<title>ATLANTIC — Roupa feita para durar</title>",
+        cortina, aviso, cabecalho,
+        '<main id="conteudo">', "\n".join(corpos), "</main>",
+        rodape, veu, gaveta,
+    ]
+
+    partes = (
+        [escapar_html(html_partes[0])] +
+        ["<style>\n" + escapar_css(css) + "\n</style>"] +
+        [escapar_html(p) for p in html_partes[1:]] +
+        ["<script>\n" + ROTEADOR + "\n</script>",
+         "<script>\n" + escapar_js(js) + "\n</script>"]
+    )
+
+    html = "\n".join(partes)
+    html = reescrever_ligacoes(html)
+    html = embutir_imagens(html)
+    return html
+
+
+def main():
+    destino = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "atlantic.html")
+    html = construir()
+    with io.open(destino, "w", encoding="utf-8") as f:
+        f.write(html)
+    print("escrito", destino, "(" + str(round(len(html.encode()) / 1024)) + " KB)")
+
+
+if __name__ == "__main__":
+    main()

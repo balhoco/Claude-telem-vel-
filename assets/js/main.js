@@ -7,6 +7,15 @@
 
   var CHAVE_CARRINHO = "atlantic:carrinho";
   var ENVIO_GRATIS = 75;
+
+  /* Endereços das páginas. A versão de ficheiro único do site (ver
+     tools/construir-pagina-unica.py) substitui-os por rotas suas antes de
+     carregar este ficheiro. */
+  var LIGACOES = window.ATLANTIC_LIGACOES || {
+    loja: "loja.html",
+    produto: "produto.html?id=",
+  };
+
   var produtos = window.ATLANTIC_PRODUTOS || [];
   var categorias = window.ATLANTIC_CATEGORIAS || [];
 
@@ -161,7 +170,7 @@
     if (carrinho.length === 0) {
       lista.innerHTML =
         '<li class="vazio"><p>O teu carrinho está vazio.</p>' +
-        '<a class="ligacao-seta" href="loja.html">Ver a loja</a></li>';
+        '<a class="ligacao-seta" href="' + LIGACOES.loja + '">Ver a loja</a></li>';
     } else {
       lista.innerHTML = carrinho
         .map(function (linha, indice) {
@@ -278,7 +287,7 @@
     var preco = produto.precoAntigo
       ? "<s>" + euros(produto.precoAntigo) + "</s>" + euros(produto.preco)
       : euros(produto.preco);
-    var ligacao = "produto.html?id=" + encodeURIComponent(produto.id);
+    var ligacao = LIGACOES.produto + encodeURIComponent(produto.id);
 
     return (
       '<article class="cartao-produto">' +
@@ -305,11 +314,16 @@
 
   /* --- Tecido em 3D ----------------------------------------------------- */
 
+  /* Uma tela escondida tem largura zero e nada haveria para desenhar. */
+  function estaVisivel(no) {
+    return !!(no && no.offsetParent !== null);
+  }
+
   function ligarTecido3D() {
     if (!window.AtlanticTecido3D) return;
 
     var hero = $("#tela-hero");
-    if (hero && window.AtlanticTecido3D.montar(hero, {
+    if (estaVisivel(hero) && window.AtlanticTecido3D.montar(hero, {
       corA: "#28313a",
       corB: "#c3b9a4",
       corLuz: "#f6f2e8",
@@ -319,7 +333,7 @@
     }
 
     var loja = $("#tela-loja");
-    if (loja) {
+    if (estaVisivel(loja)) {
       window.AtlanticTecido3D.montar(loja, {
         corA: "#4a3f35",
         corB: "#cbb99c",
@@ -432,7 +446,7 @@
       raiz.innerHTML =
         '<div class="vazio"><h1>Peça não encontrada</h1>' +
         "<p>O link pode estar errado ou a peça já não está disponível.</p>" +
-        '<a class="botao" href="loja.html">Voltar à loja</a></div>';
+        '<a class="botao" href="' + LIGACOES.loja + '">Voltar à loja</a></div>';
       return;
     }
 

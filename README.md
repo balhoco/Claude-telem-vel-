@@ -77,3 +77,18 @@ e uma imagem em `assets/img/`. Para regerar as ilustrações:
 ```bash
 python3 tools/gerar-imagens.py
 ```
+
+## Versão de ficheiro único
+
+Para partilhar o site por link, sem servidor nem pasta de ficheiros:
+
+```bash
+python3 tools/construir-pagina-unica.py        # escreve atlantic.html
+```
+
+O resultado é um só ficheiro HTML com o CSS, o JavaScript e as imagens lá
+dentro, em ASCII puro (não tem `<head>` próprio onde declarar a codificação).
+As cinco páginas ficam no mesmo documento e o endereço escolhe qual se vê:
+`?p=inicio`, `?p=loja`, `?p=produto&id=...`, `?p=marca`, `?p=contacto`. Os
+filtros e as âncoras continuam a funcionar (`?p=loja&categoria=casacos`,
+`?p=contacto#tamanhos`).
