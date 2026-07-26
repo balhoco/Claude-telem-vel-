@@ -4,10 +4,10 @@
 Uso: python3 tools/construir-pagina-unica.py [destino.html]
 
 O resultado tem o CSS, o JavaScript e as imagens SVG la dentro, sem pedidos
-a ficheiros externos. As cinco paginas ficam no mesmo documento e o endereco
-escolhe qual se ve: ?p=inicio, ?p=loja, ?p=produto&id=..., ?p=marca,
-?p=contacto. Os parametros que o site ja usava (categoria, id) continuam a
-vir de location.search, por isso o main.js nao precisa de saber de nada.
+a ficheiros externos. As cinco paginas ficam no mesmo documento e o fragmento
+do endereco escolhe qual se ve: #/inicio, #/loja, #/produto?id=..., #/marca,
+#/contacto. Trocar de pagina nao recarrega nada — o que faz com que funcione
+tambem quando o ficheiro esta embebido noutra pagina.
 """
 
 import base64
@@ -30,18 +30,18 @@ PAGINAS = [
 ESTILOS = ["assets/css/style.css"]
 GUIOES = [
     "assets/js/produtos.js",
-    "assets/js/tecido3d.js",
+    "assets/js/superficie3d.js",
     "assets/js/animacoes.js",
     "assets/js/main.js",
 ]
 
 # href do site multi-pagina -> rota da pagina unica
 ROTAS = {
-    "index.html": "?p=inicio",
-    "loja.html": "?p=loja",
-    "produto.html": "?p=produto",
-    "sobre.html": "?p=marca",
-    "contacto.html": "?p=contacto",
+    "index.html": "#/inicio",
+    "loja.html": "#/loja",
+    "produto.html": "#/produto",
+    "sobre.html": "#/marca",
+    "contacto.html": "#/contacto",
 }
 
 
@@ -74,7 +74,7 @@ def reescrever_ligacoes(html):
             resto, ancora = resto.split("#", 1)
             ancora = "#" + ancora
         if resto.startswith("?"):
-            consulta = "&" + resto[1:]
+            consulta = "?" + resto[1:]
         return 'href="' + rota + consulta + ancora + '"'
 
     return re.sub(r'href="([^"]+)"', troca, html)
@@ -119,42 +119,110 @@ ESTILO_ROTEADOR = """
 """
 
 ROTEADOR = """
-/* Roteador da versao de ficheiro unico. Corre antes do main.js para que
-   as telas 3D da pagina escondida nao cheguem a ser montadas. */
+/* Roteador da versao de ficheiro unico.
+
+   Trabalha so' com o fragmento do endereco (#/loja?categoria=casacos). Um
+   fragmento nunca recarrega o documento nem sai da pagina, por isso isto
+   funciona na mesma quando o ficheiro esta embebido noutra pagina, onde
+   uma navegacao a serio podia nao chegar a lado nenhum.
+
+   Corre antes do main.js para que a pagina certa ja esteja visivel quando
+   ele arranca — assim as telas 3D escondidas nao chegam a ser montadas. */
 (function () {
   "use strict";
 
+  var PADRAO = "inicio";
+
   window.ATLANTIC_LIGACOES = {
-    loja: "?p=loja",
-    produto: "?p=produto&id=",
+    loja: "#/loja",
+    produto: "#/produto?id=",
   };
 
-  var parametros = new URLSearchParams(window.location.search);
-  var pedida = parametros.get("p") || "inicio";
-  var pagina = document.getElementById("rota-" + pedida) ||
-               document.getElementById("rota-inicio");
-
-  var todas = document.querySelectorAll(".pagina");
-  for (var i = 0; i < todas.length; i++) {
-    todas[i].classList.toggle("esta-visivel", todas[i] === pagina);
+  /* "#/loja?categoria=casacos#oficinas" -> nome, parametros e ancora. */
+  function lerRota() {
+    var bruto = window.location.hash.replace(/^#\\/?/, "");
+    var ancora = "";
+    var corte = bruto.indexOf("#");
+    if (corte !== -1) {
+      ancora = bruto.slice(corte + 1);
+      bruto = bruto.slice(0, corte);
+    }
+    var consulta = "";
+    var interro = bruto.indexOf("?");
+    if (interro !== -1) {
+      consulta = bruto.slice(interro + 1);
+      bruto = bruto.slice(0, interro);
+    }
+    return {
+      nome: bruto || PADRAO,
+      parametros: new URLSearchParams(consulta),
+      ancora: ancora,
+    };
   }
 
-  var atual = pagina.id.replace("rota-", "");
-  var ligacoes = document.querySelectorAll(".navegacao a");
-  for (var j = 0; j < ligacoes.length; j++) {
-    var rota = ligacoes[j].getAttribute("data-rota");
-    if (rota === atual) ligacoes[j].setAttribute("aria-current", "page");
-    else ligacoes[j].removeAttribute("aria-current");
+  var rota = lerRota();
+
+  window.ATLANTIC_PARAMETROS = function () {
+    return rota.parametros;
+  };
+
+  /* Os filtros da loja escrevem a categoria no endereco sem provocar uma
+     mudanca de rota — dai o replaceState em vez de mexer no hash. */
+  window.ATLANTIC_GUARDAR_CATEGORIA = function (categoria) {
+    if (categoria === "todos") rota.parametros.delete("categoria");
+    else rota.parametros.set("categoria", categoria);
+    var consulta = rota.parametros.toString();
+    var novo = "#/" + rota.nome + (consulta ? "?" + consulta : "");
+    try {
+      history.replaceState(null, "", novo);
+    } catch (erro) {
+      /* Alguns contextos embebidos nao deixam mexer no historico: a
+         categoria continua a funcionar, so nao fica no endereco. */
+    }
+  };
+
+  function mostrar(primeiraVez) {
+    var pagina = document.getElementById("rota-" + rota.nome) ||
+                 document.getElementById("rota-" + PADRAO);
+
+    var todas = document.querySelectorAll(".pagina");
+    for (var i = 0; i < todas.length; i++) {
+      todas[i].classList.toggle("esta-visivel", todas[i] === pagina);
+    }
+
+    var atual = pagina.id.replace("rota-", "");
+    var ligacoes = document.querySelectorAll(".navegacao a");
+    for (var j = 0; j < ligacoes.length; j++) {
+      if (ligacoes[j].getAttribute("data-rota") === atual) {
+        ligacoes[j].setAttribute("aria-current", "page");
+      } else {
+        ligacoes[j].removeAttribute("aria-current");
+      }
+    }
+
+    if (primeiraVez) return;
+
+    if (window.AtlanticApp) window.AtlanticApp.aoMudarRota();
+
+    /* Uma ancora so' pode ser alcancada depois de a pagina que a contem
+       ficar visivel; sem ancora, quem muda de pagina espera comecar do
+       principio. */
+    var alvo = rota.ancora && document.getElementById(rota.ancora);
+    if (alvo) alvo.scrollIntoView();
+    else window.scrollTo(0, 0);
   }
 
-  /* Uma ancora (#oficinas, #envios) so pode ser alcancada depois de a
-     pagina que a contem ficar visivel. */
-  if (window.location.hash) {
-    document.addEventListener("DOMContentLoaded", function () {
-      var alvo = document.querySelector(window.location.hash);
-      if (alvo) alvo.scrollIntoView();
-    });
-  }
+  window.addEventListener("hashchange", function () {
+    rota = lerRota();
+    mostrar(false);
+  });
+
+  mostrar(true);
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var alvo = rota.ancora && document.getElementById(rota.ancora);
+    if (alvo) alvo.scrollIntoView();
+  });
 })();
 """
 

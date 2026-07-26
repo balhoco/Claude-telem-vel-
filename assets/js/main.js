@@ -19,6 +19,25 @@
   var produtos = window.ATLANTIC_PRODUTOS || [];
   var categorias = window.ATLANTIC_CATEGORIAS || [];
 
+  /* De onde vêm a categoria e o id da peça. No site normal são os
+     parâmetros do endereço; na versão de ficheiro único é o roteador que
+     os fornece, porque aí a "página" vive toda no mesmo documento. */
+  function parametrosUrl() {
+    if (window.ATLANTIC_PARAMETROS) return window.ATLANTIC_PARAMETROS();
+    return new URLSearchParams(window.location.search);
+  }
+
+  function guardarCategoriaNoUrl(categoria) {
+    if (window.ATLANTIC_GUARDAR_CATEGORIA) {
+      window.ATLANTIC_GUARDAR_CATEGORIA(categoria);
+      return;
+    }
+    var url = new URL(window.location.href);
+    if (categoria === "todos") url.searchParams.delete("categoria");
+    else url.searchParams.set("categoria", categoria);
+    history.replaceState(null, "", url);
+  }
+
   /* --- Utilitarios ----------------------------------------------------- */
 
   function $(seletor, contexto) {
@@ -319,26 +338,38 @@
     return !!(no && no.offsetParent !== null);
   }
 
-  function ligarTecido3D() {
-    if (!window.AtlanticTecido3D) return;
+  function ligarSuperficies3D() {
+    if (!window.AtlanticSuperficie3D) return;
+
+    /* Uma tela so' se monta uma vez, mesmo que a rota volte a passar por ela. */
+    function porMontar(no) {
+      return estaVisivel(no) && no.dataset.montado !== "1";
+    }
 
     var hero = $("#tela-hero");
-    if (estaVisivel(hero) && window.AtlanticTecido3D.montar(hero, {
-      corA: "#28313a",
-      corB: "#c3b9a4",
-      corLuz: "#f6f2e8",
-    })) {
-      var seccao = $("#hero");
-      if (seccao) seccao.classList.add("tem-3d");
+    if (porMontar(hero)) {
+      hero.dataset.montado = "1";
+      if (window.AtlanticSuperficie3D.montar(hero, {
+        modo: "tecido",
+        corA: "#28313a",
+        corB: "#c3b9a4",
+        corLuz: "#f6f2e8",
+      })) {
+        var seccao = $("#hero");
+        if (seccao) seccao.classList.add("tem-3d");
+      }
     }
 
     var loja = $("#tela-loja");
-    if (estaVisivel(loja)) {
-      window.AtlanticTecido3D.montar(loja, {
-        corA: "#4a3f35",
-        corB: "#cbb99c",
-        corLuz: "#f6f2e8",
-        amplitude: 0.85,
+    if (porMontar(loja)) {
+      loja.dataset.montado = "1";
+      window.AtlanticSuperficie3D.montar(loja, {
+        modo: "mar",
+        corFunda: "#10303c",
+        corRasa: "#4f868c",
+        corCeu: "#d3dad4",
+        corEspuma: "#f0f3ee",
+        corLuz: "#fbf6ea",
       });
     }
   }
@@ -355,6 +386,8 @@
 
   /* --- Loja ------------------------------------------------------------- */
 
+  var recarregarLoja = null;
+
   function ligarLoja() {
     var grelha = $("#grelha-loja");
     if (!grelha) return;
@@ -362,10 +395,23 @@
     var filtros = $("#filtros");
     var ordenar = $("#ordenar");
     var contagem = $("#contagem");
-    var parametros = new URLSearchParams(window.location.search);
-    var categoriaAtiva = parametros.get("categoria") || "todos";
     var conhecidas = categorias.map(function (c) { return c.id; });
-    if (conhecidas.indexOf(categoriaAtiva) === -1) categoriaAtiva = "todos";
+
+    function categoriaDoUrl() {
+      var c = parametrosUrl().get("categoria") || "todos";
+      return conhecidas.indexOf(c) === -1 ? "todos" : c;
+    }
+
+    var categoriaAtiva = categoriaDoUrl();
+
+    function marcarBotoes() {
+      $$(".filtro", filtros).forEach(function (botao) {
+        botao.setAttribute(
+          "aria-pressed",
+          String(botao.dataset.categoria === categoriaAtiva)
+        );
+      });
+    }
 
     if (filtros) {
       filtros.innerHTML = categorias
@@ -383,16 +429,8 @@
         var botao = evento.target.closest(".filtro");
         if (!botao) return;
         categoriaAtiva = botao.dataset.categoria;
-        $$(".filtro", filtros).forEach(function (outro) {
-          outro.setAttribute(
-            "aria-pressed",
-            String(outro.dataset.categoria === categoriaAtiva)
-          );
-        });
-        var url = new URL(window.location.href);
-        if (categoriaAtiva === "todos") url.searchParams.delete("categoria");
-        else url.searchParams.set("categoria", categoriaAtiva);
-        history.replaceState(null, "", url);
+        marcarBotoes();
+        guardarCategoriaNoUrl(categoriaAtiva);
         desenhar();
       });
     }
@@ -430,6 +468,14 @@
       primeiroDesenho = false;
     }
 
+    /* O roteador da versão de ficheiro único chama isto quando se volta à
+       loja, para a grelha acompanhar a categoria que vem do endereço. */
+    recarregarLoja = function () {
+      categoriaAtiva = categoriaDoUrl();
+      marcarBotoes();
+      desenhar();
+    };
+
     desenhar();
   }
 
@@ -439,8 +485,7 @@
     var raiz = $("#pagina-produto");
     if (!raiz) return;
 
-    var parametros = new URLSearchParams(window.location.search);
-    var produto = porId(parametros.get("id") || "");
+    var produto = porId(parametrosUrl().get("id") || "");
 
     if (!produto) {
       raiz.innerHTML =
@@ -577,7 +622,7 @@
   function iniciar() {
     ligarMenu();
     ligarGaveta();
-    ligarTecido3D();
+    ligarSuperficies3D();
     ligarDestaques();
     ligarLoja();
     ligarProduto();
@@ -585,6 +630,17 @@
     ligarAno();
     desenharCarrinho();
   }
+
+  /* Usado só pela versão de ficheiro único: quando a rota muda, o conteúdo
+     da nova página é redesenhado e a tela 3D dessa página, que até aí
+     estava escondida, é finalmente montada. */
+  window.AtlanticApp = {
+    aoMudarRota: function () {
+      if (recarregarLoja) recarregarLoja();
+      ligarProduto();
+      ligarSuperficies3D();
+    },
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", iniciar);

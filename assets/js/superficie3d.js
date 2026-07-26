@@ -1,36 +1,42 @@
-/* ATLANTIC — tecido em 3D.
+/* ATLANTIC — superficies em 3D.
 
-   WebGL escrito de raiz, sem bibliotecas. Desenha um pano subdividido que
-   ondula como tecido real: o vertex shader desloca a malha com sinusoides
-   sobrepostas e a normal é calculada por diferenças finitas, o que dá luz
-   e sombra a mexer sobre o pano.
+   WebGL escrito de raiz, sem bibliotecas. Uma malha subdividida e dois
+   modos de a deformar:
+
+     modo "tecido" — um pano que ondula, para o hero da pagina inicial;
+     modo "mar"    — mar aberto com ondas de Gerstner, para a loja.
+
+   No modo "mar" as ondas sao trocoidais (formulacao de Gerstner): a malha
+   nao sobe apenas, tambem se desloca na horizontal na direccao de cada
+   onda, o que afila as cristas e alarga as cavas como acontece na agua a
+   serio. Somam-se cinco trens de onda, dois deles quase opostos, por isso
+   cruzam-se e batem um no outro; onde os dois se encontram a crista sobe
+   mais e ganha espuma.
 
    Uso:
-     const cena = AtlanticTecido3D.montar(canvas, { corA, corB, corLuz });
-     if (!cena) { ...  o browser não tem WebGL, fica a imagem de fundo ... }
+     var cena = AtlanticSuperficie3D.montar(canvas, { modo: "mar", ... });
+     if (!cena) { ... o browser nao tem WebGL, fica o fundo estatico ... }
 
-   A cena pára sozinha quando sai do ecrã ou o separador fica escondido, e
-   desenha um único fotograma estático se o utilizador pediu menos animação. */
+   A cena para sozinha quando sai do ecra ou o separador fica escondido, e
+   desenha um unico fotograma parado se o utilizador pediu menos animacao. */
 
-window.AtlanticTecido3D = (function () {
+window.AtlanticSuperficie3D = (function () {
   "use strict";
 
-  /* --- Shaders ---------------------------------------------------------- */
+  /* --- Shaders: tecido --------------------------------------------------- */
 
-  var VERTICE = [
+  var TECIDO_VERTICE = [
     "precision highp float;",
-    "attribute vec2 grelha;",           // posição na malha, de -1 a 1
+    "attribute vec2 grelha;",
     "uniform mat4 modelo;",
     "uniform mat4 vistaProjecao;",
     "uniform float tempo;",
-    "uniform float progresso;",         // 0 a 1: animação de entrada
+    "uniform float progresso;",
     "uniform float amplitude;",
     "varying vec3 vNormal;",
     "varying vec3 vMundo;",
     "varying float vAltura;",
 
-    /* Ondulação do pano: quatro sinusoides de frequências diferentes, para
-       que o movimento nunca se repita de forma óbvia. */
     "float onda(vec2 p, float t) {",
     "  float h = 0.115 * sin(p.x * 2.3 + t * 0.85);",
     "  h += 0.080 * sin(p.y * 3.1 - t * 0.70);",
@@ -39,7 +45,6 @@ window.AtlanticTecido3D = (function () {
     "  return h;",
     "}",
 
-    /* O pano curva-se sobre si próprio, como se estivesse pendurado. */
     "float relevo(vec2 p, float t, float amp) {",
     "  float cair = 0.22 * (1.0 - p.x * p.x);",
     "  return onda(p, t) * amp + cair;",
@@ -49,15 +54,12 @@ window.AtlanticTecido3D = (function () {
     "  float amp = amplitude * mix(2.4, 1.0, progresso);",
     "  vec2 p = grelha * mix(0.72, 1.0, progresso);",
     "  float z = relevo(p, tempo, amp);",
-
-    /* Normal por diferenças finitas do mesmo relevo. */
     "  float e = 0.012;",
     "  vec3 dx = vec3(2.0 * e, 0.0, relevo(p + vec2(e, 0.0), tempo, amp)",
     "                              - relevo(p - vec2(e, 0.0), tempo, amp));",
     "  vec3 dy = vec3(0.0, 2.0 * e, relevo(p + vec2(0.0, e), tempo, amp)",
     "                              - relevo(p - vec2(0.0, e), tempo, amp));",
     "  vec3 n = normalize(cross(dx, dy));",
-
     "  vec4 mundo = modelo * vec4(p.x, p.y, z, 1.0);",
     "  vMundo = mundo.xyz;",
     "  vNormal = normalize(mat3(modelo) * n);",
@@ -66,7 +68,7 @@ window.AtlanticTecido3D = (function () {
     "}",
   ].join("\n");
 
-  var FRAGMENTO = [
+  var TECIDO_FRAGMENTO = [
     "precision highp float;",
     "uniform vec3 corA;",
     "uniform vec3 corB;",
@@ -80,20 +82,133 @@ window.AtlanticTecido3D = (function () {
     "void main() {",
     "  vec3 N = normalize(vNormal);",
     "  vec3 V = normalize(camara - vMundo);",
-    "  if (dot(N, V) < 0.0) N = -N;",           // o pano vê-se dos dois lados
+    "  if (dot(N, V) < 0.0) N = -N;",
     "  vec3 L = normalize(vec3(-0.45, 0.75, 0.85));",
-
     "  float difusa = max(dot(N, L), 0.0);",
     "  vec3 H = normalize(L + V);",
     "  float especular = pow(max(dot(N, H), 0.0), 28.0) * 0.22;",
     "  float contorno = pow(1.0 - max(dot(N, V), 0.0), 2.6) * 0.40;",
-
     "  vec3 cor = mix(corA, corB, clamp(vAltura * 1.8 + 0.5, 0.0, 1.0));",
     "  cor = cor * (0.42 + 0.72 * difusa);",
     "  cor += corLuz * (especular + contorno);",
     "  gl_FragColor = vec4(cor, progresso);",
     "}",
   ].join("\n");
+
+  /* --- Shaders: mar ------------------------------------------------------ */
+
+  var MAR_VERTICE = [
+    "precision highp float;",
+    "attribute vec2 grelha;",
+    "uniform mat4 vistaProjecao;",
+    "uniform float tempo;",
+    "uniform float progresso;",
+    "uniform float amplitude;",
+    "varying vec3 vNormal;",
+    "varying vec3 vMundo;",
+    "varying float vAltura;",
+
+    /* Um trem de onda de Gerstner. Alem de subir, empurra a malha na
+       direccao em que viaja — e' isso que afila a crista. */
+    "void onda(vec2 dir, float amp, float comprimento, float inclinacao,",
+    "          vec2 p, float t, inout vec3 desloc, inout vec3 normal) {",
+    "  float k = 6.2831853 / comprimento;",
+    "  float velocidade = sqrt(9.81 / k);",          // agua funda
+    "  vec2 d = normalize(dir);",
+    "  float fase = k * (dot(d, p) - velocidade * t);",
+    "  float S = sin(fase);",
+    "  float C = cos(fase);",
+    "  float Q = inclinacao / (k * amp * 5.0);",     // trava a inclinacao
+    "  desloc.x += Q * amp * d.x * C;",
+    "  desloc.z += Q * amp * d.y * C;",
+    "  desloc.y += amp * S;",
+    "  float ka = k * amp;",
+    "  normal.x -= d.x * ka * C;",
+    "  normal.z -= d.y * ka * C;",
+    "  normal.y -= Q * ka * S;",
+    "}",
+
+    "void main() {",
+    "  float amp = amplitude * progresso;",
+    "  vec2 base = vec2(grelha.x * 6.5,",
+    "                   mix(2.2, -9.5, grelha.y * 0.5 + 0.5));",
+
+    "  vec3 desloc = vec3(0.0);",
+    "  vec3 normal = vec3(0.0, 1.0, 0.0);",
+    "  float t = tempo;",
+
+    /* Os dois primeiros trens viajam quase um contra o outro: cruzam-se e
+       batem, e onde as cristas coincidem a agua sobe a dobrar. */
+    "  onda(vec2( 1.00,  0.22), 0.105 * amp, 3.10, 0.90, base, t, desloc, normal);",
+    "  onda(vec2(-0.94,  0.34), 0.086 * amp, 2.35, 0.85, base, t, desloc, normal);",
+    "  onda(vec2( 0.30,  1.00), 0.048 * amp, 1.40, 0.75, base, t, desloc, normal);",
+    "  onda(vec2(-0.48,  0.86), 0.030 * amp, 0.85, 0.65, base, t, desloc, normal);",
+    "  onda(vec2( 0.88, -0.46), 0.017 * amp, 0.52, 0.55, base, t, desloc, normal);",
+
+    "  vec3 pos = vec3(base.x + desloc.x, desloc.y, base.y + desloc.z);",
+    "  vMundo = pos;",
+    "  vNormal = normalize(normal);",
+    "  vAltura = desloc.y;",
+    "  gl_Position = vistaProjecao * vec4(pos, 1.0);",
+    "}",
+  ].join("\n");
+
+  var MAR_FRAGMENTO = [
+    "precision highp float;",
+    "uniform vec3 corFunda;",
+    "uniform vec3 corRasa;",
+    "uniform vec3 corCeu;",
+    "uniform vec3 corEspuma;",
+    "uniform vec3 corLuz;",
+    "uniform vec3 camara;",
+    "uniform float progresso;",
+    "varying vec3 vNormal;",
+    "varying vec3 vMundo;",
+    "varying float vAltura;",
+
+    "void main() {",
+    "  vec3 N = normalize(vNormal);",
+    "  vec3 V = normalize(camara - vMundo);",
+    "  vec3 L = normalize(vec3(-0.35, 0.66, 0.68));",
+
+    /* Quanto mais rasante o olhar, mais a agua reflecte o ceu. */
+    "  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);",
+    "  vec3 agua = mix(corFunda, corRasa, clamp(vAltura * 3.4 + 0.5, 0.0, 1.0));",
+    "  vec3 cor = mix(agua, corCeu, clamp(fresnel * 0.7, 0.0, 1.0));",
+
+    "  float difusa = max(dot(N, L), 0.0);",
+    "  cor *= 0.58 + 0.55 * difusa;",
+
+    "  vec3 H = normalize(L + V);",
+    "  cor += corLuz * pow(max(dot(N, H), 0.0), 110.0) * 0.85;",
+
+    /* Espuma nas cristas — e' nos encontros entre trens que ela aparece,
+       porque e' ai que a altura soma. */
+    "  float espuma = smoothstep(0.055, 0.115, vAltura);",
+    "  cor = mix(cor, corEspuma, espuma * 0.8);",
+
+    /* O mar dissolve-se ao longe em vez de acabar num corte. */
+    "  float distancia = -vMundo.z;",
+    "  float neblina = 1.0 - smoothstep(3.5, 8.8, distancia);",
+    "  gl_FragColor = vec4(cor, neblina * progresso);",
+    "}",
+  ].join("\n");
+
+  var MODOS = {
+    tecido: {
+      vertice: TECIDO_VERTICE,
+      fragmento: TECIDO_FRAGMENTO,
+      uniformes: ["modelo", "vistaProjecao", "tempo", "progresso", "amplitude",
+                  "corA", "corB", "corLuz", "camara"],
+    },
+    mar: {
+      vertice: MAR_VERTICE,
+      fragmento: MAR_FRAGMENTO,
+      uniformes: ["vistaProjecao", "tempo", "progresso", "amplitude",
+                  "corFunda", "corRasa", "corCeu", "corEspuma", "corLuz",
+                  "camara"],
+    },
+  };
 
   /* --- Matrizes 4x4 (coluna-maior, como o WebGL espera) ------------------ */
 
@@ -120,7 +235,6 @@ window.AtlanticTecido3D = (function () {
     ];
   }
 
-  /* Rotação em Y seguida de rotação em X, já multiplicadas. */
   function rodarYX(anguloY, anguloX) {
     var cy = Math.cos(anguloY), sy = Math.sin(anguloY);
     var cx = Math.cos(anguloX), sx = Math.sin(anguloX);
@@ -162,16 +276,12 @@ window.AtlanticTecido3D = (function () {
 
   /* --- Auxiliares ------------------------------------------------------- */
 
-  function corParaVetor(texto) {
-    var t = String(texto).replace("#", "");
+  function corParaVetor(texto, alternativa) {
+    var t = String(texto || alternativa || "#ffffff").replace("#", "");
     if (t.length === 3) t = t[0] + t[0] + t[1] + t[1] + t[2] + t[2];
     var n = parseInt(t, 16);
     if (isNaN(n)) return [1, 1, 1];
-    return [
-      ((n >> 16) & 255) / 255,
-      ((n >> 8) & 255) / 255,
-      (n & 255) / 255,
-    ];
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   }
 
   function compilar(gl, tipo, fonte) {
@@ -185,9 +295,9 @@ window.AtlanticTecido3D = (function () {
     return s;
   }
 
-  function programa(gl) {
-    var v = compilar(gl, gl.VERTEX_SHADER, VERTICE);
-    var f = compilar(gl, gl.FRAGMENT_SHADER, FRAGMENTO);
+  function programa(gl, modo) {
+    var v = compilar(gl, gl.VERTEX_SHADER, modo.vertice);
+    var f = compilar(gl, gl.FRAGMENT_SHADER, modo.fragmento);
     if (!v || !f) return null;
     var p = gl.createProgram();
     gl.attachShader(p, v);
@@ -199,7 +309,6 @@ window.AtlanticTecido3D = (function () {
     return p;
   }
 
-  /* Malha de (lado+1)^2 vértices ligados por triângulos. */
   function malha(lado) {
     var vertices = new Float32Array((lado + 1) * (lado + 1) * 2);
     var k = 0;
@@ -227,7 +336,6 @@ window.AtlanticTecido3D = (function () {
   }
 
   function suavizar(t) {
-    /* Aceleração e travagem suaves, para a entrada não parecer mecânica. */
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
@@ -236,6 +344,9 @@ window.AtlanticTecido3D = (function () {
   function montar(canvas, opcoes) {
     if (!canvas) return null;
     opcoes = opcoes || {};
+
+    var modo = MODOS[opcoes.modo] || MODOS.tecido;
+    var eMar = modo === MODOS.mar;
 
     var gl;
     try {
@@ -247,13 +358,15 @@ window.AtlanticTecido3D = (function () {
     }
     if (!gl) return null;
 
-    var prog = programa(gl);
+    var prog = programa(gl, modo);
     if (!prog) return null;
 
     var menosMovimento = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    var lado = opcoes.densidade || (window.innerWidth < 720 ? 56 : 96);
+    var estreito = window.innerWidth < 720;
+    var lado = opcoes.densidade || (eMar ? (estreito ? 96 : 150)
+                                         : (estreito ? 56 : 96));
     var geometria = malha(lado);
 
     var bufferVertices = gl.createBuffer();
@@ -266,19 +379,26 @@ window.AtlanticTecido3D = (function () {
 
     var aGrelha = gl.getAttribLocation(prog, "grelha");
     var u = {};
-    ["modelo", "vistaProjecao", "tempo", "progresso", "amplitude",
-     "corA", "corB", "corLuz", "camara"].forEach(function (nome) {
+    modo.uniformes.forEach(function (nome) {
       u[nome] = gl.getUniformLocation(prog, nome);
     });
 
-    var corA = corParaVetor(opcoes.corA || "#2f3a3f");
-    var corB = corParaVetor(opcoes.corB || "#8d9691");
-    var corLuz = corParaVetor(opcoes.corLuz || "#f4f1ea");
-    var amplitude = opcoes.amplitude || 1;
-    var olho = [0, 0.15, 2.55];
+    var cores = {
+      A: corParaVetor(opcoes.corA, "#2f3a3f"),
+      B: corParaVetor(opcoes.corB, "#8d9691"),
+      luz: corParaVetor(opcoes.corLuz, "#f4f1ea"),
+      funda: corParaVetor(opcoes.corFunda, "#12313c"),
+      rasa: corParaVetor(opcoes.corRasa, "#4d8188"),
+      ceu: corParaVetor(opcoes.corCeu, "#cfd8d5"),
+      espuma: corParaVetor(opcoes.corEspuma, "#eef2ef"),
+    };
 
-    var rato = { x: 0, y: 0 };      // alvo, vindo do ponteiro
-    var suave = { x: 0, y: 0 };     // valor interpolado, para não saltar
+    var amplitude = opcoes.amplitude || 1;
+    var olho = eMar ? [0, 0.62, 2.35] : [0, 0.15, 2.55];
+    var alvo = eMar ? [0, 0.02, -3.4] : [0, 0, 0];
+
+    var rato = { x: 0, y: 0 };
+    var suave = { x: 0, y: 0 };
     var inicio = 0;
     var progresso = menosMovimento ? 1 : 0;
     var visivel = true;
@@ -309,29 +429,27 @@ window.AtlanticTecido3D = (function () {
       var decorrido = (agora - inicio) / 1000;
 
       if (!menosMovimento) {
-        progresso = Math.min(1, suavizar(Math.min(decorrido / 1.9, 1)));
+        /* O mar demora mais a levantar-se do que o pano a desenrolar-se. */
+        progresso = Math.min(1, suavizar(Math.min(decorrido / (eMar ? 2.6 : 1.9), 1)));
         suave.x += (rato.x - suave.x) * 0.045;
         suave.y += (rato.y - suave.y) * 0.045;
       }
 
       dimensionar();
 
-      /* A entrada roda o pano de uma posição inclinada até ao repouso. */
-      var entradaY = (1 - progresso) * 0.85;
-      var entradaX = (1 - progresso) * 0.55;
-      var balanco = menosMovimento ? 0 : Math.sin(decorrido * 0.28) * 0.12;
+      var tempo = menosMovimento ? 1.4 : decorrido;
+      var camara;
+      var vista;
 
-      var modelo = rodarYX(
-        balanco + suave.x * 0.34 + entradaY,
-        -0.22 + suave.y * -0.20 + entradaX
-      );
-      var vista = olhar(olho, [0, 0, 0], [0, 1, 0]);
-      var proj = perspetiva(
-        0.9,
-        largura / altura,
-        0.1,
-        20
-      );
+      if (eMar) {
+        camara = [olho[0] + suave.x * 0.42, olho[1] - suave.y * 0.12, olho[2]];
+        vista = olhar(camara, [alvo[0] + suave.x * 0.2, alvo[1], alvo[2]], [0, 1, 0]);
+      } else {
+        camara = olho;
+        vista = olhar(camara, alvo, [0, 1, 0]);
+      }
+
+      var proj = perspetiva(eMar ? 1.05 : 0.9, largura / altura, 0.1, 40);
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -345,16 +463,29 @@ window.AtlanticTecido3D = (function () {
       gl.vertexAttribPointer(aGrelha, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufferIndices);
 
-      gl.uniformMatrix4fv(u.modelo, false, new Float32Array(modelo));
       gl.uniformMatrix4fv(u.vistaProjecao, false,
         new Float32Array(multiplicar(proj, vista)));
-      gl.uniform1f(u.tempo, menosMovimento ? 1.4 : decorrido);
+      gl.uniform1f(u.tempo, tempo);
       gl.uniform1f(u.progresso, progresso);
       gl.uniform1f(u.amplitude, amplitude);
-      gl.uniform3fv(u.corA, corA);
-      gl.uniform3fv(u.corB, corB);
-      gl.uniform3fv(u.corLuz, corLuz);
-      gl.uniform3fv(u.camara, olho);
+      gl.uniform3fv(u.camara, camara);
+      gl.uniform3fv(u.corLuz, cores.luz);
+
+      if (eMar) {
+        gl.uniform3fv(u.corFunda, cores.funda);
+        gl.uniform3fv(u.corRasa, cores.rasa);
+        gl.uniform3fv(u.corCeu, cores.ceu);
+        gl.uniform3fv(u.corEspuma, cores.espuma);
+      } else {
+        var balanco = menosMovimento ? 0 : Math.sin(decorrido * 0.28) * 0.12;
+        var modelo = rodarYX(
+          balanco + suave.x * 0.34 + (1 - progresso) * 0.85,
+          -0.22 + suave.y * -0.20 + (1 - progresso) * 0.55
+        );
+        gl.uniformMatrix4fv(u.modelo, false, new Float32Array(modelo));
+        gl.uniform3fv(u.corA, cores.A);
+        gl.uniform3fv(u.corB, cores.B);
+      }
 
       gl.drawElements(gl.TRIANGLES, geometria.total, gl.UNSIGNED_SHORT, 0);
 
@@ -379,7 +510,6 @@ window.AtlanticTecido3D = (function () {
       }
     }
 
-    /* Só anima enquanto está à vista e o separador está ativo. */
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (entradas) {
         entradas[0].isIntersecting ? retomar() : suspender();

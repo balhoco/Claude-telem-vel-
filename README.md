@@ -16,11 +16,16 @@ diretamente no browser.
 
 ## 3D e animações
 
-- **Tecido em 3D** no hero da página inicial e no cabeçalho da loja: WebGL
-  escrito de raiz em `assets/js/tecido3d.js`, sem bibliotecas. Um pano
-  subdividido ondula com sinusoides sobrepostas no vertex shader; a normal é
-  calculada por diferenças finitas, o que faz a luz correr sobre o tecido.
-  Reage ao ponteiro e tem uma animação de entrada de ~2 s.
+- **Tecido em 3D** no hero da página inicial: WebGL escrito de raiz em
+  `assets/js/superficie3d.js`, sem bibliotecas. Um pano subdividido ondula
+  com sinusoides sobrepostas no vertex shader; a normal é calculada por
+  diferenças finitas, o que faz a luz correr sobre o tecido.
+- **Mar em 3D** no cabeçalho da loja, com ondas de Gerstner: a malha não sobe
+  apenas, também se desloca na direção em que cada onda viaja, o que afila as
+  cristas e alarga as cavas como na água a sério. Somam-se cinco trens de onda,
+  dois deles quase opostos, por isso cruzam-se e batem um no outro — e é
+  exatamente nesses encontros, onde a altura soma, que aparece a espuma.
+  Ambas as cenas reagem ao ponteiro e têm animação de entrada.
 - **Cortina de entrada** na primeira visita de cada sessão: a marca aparece,
   a linha cresce e a cortina levanta. Salta-se com um clique ou uma tecla.
 - **Revelação ao deslizar**: secções e cartões sobem e aparecem em cascata
@@ -64,7 +69,7 @@ Um servidor é necessário porque a ficha de produto lê o `id` do URL.
 ```
 assets/css/style.css     folha de estilos única
 assets/js/produtos.js    catálogo (preços, tamanhos, textos)
-assets/js/tecido3d.js    motor WebGL do tecido 3D
+assets/js/superficie3d.js  motor WebGL: tecido (hero) e mar (loja)
 assets/js/animacoes.js   cortina, revelação ao deslizar, inclinação dos cartões
 assets/js/main.js        carrinho, filtros, ficha de produto, formulários
 assets/img/*.svg         ilustrações geradas
@@ -88,7 +93,11 @@ python3 tools/construir-pagina-unica.py        # escreve atlantic.html
 
 O resultado é um só ficheiro HTML com o CSS, o JavaScript e as imagens lá
 dentro, em ASCII puro (não tem `<head>` próprio onde declarar a codificação).
-As cinco páginas ficam no mesmo documento e o endereço escolhe qual se vê:
-`?p=inicio`, `?p=loja`, `?p=produto&id=...`, `?p=marca`, `?p=contacto`. Os
-filtros e as âncoras continuam a funcionar (`?p=loja&categoria=casacos`,
-`?p=contacto#tamanhos`).
+As cinco páginas ficam no mesmo documento e o fragmento do endereço escolhe
+qual se vê: `#/inicio`, `#/loja`, `#/produto?id=...`, `#/marca`, `#/contacto`.
+Os filtros e as âncoras continuam a funcionar (`#/loja?categoria=casacos`,
+`#/contacto#tamanhos`).
+
+Trocar de página não recarrega o documento — é só o fragmento a mudar. É o que
+faz com que funcione também quando o ficheiro está embebido noutra página, onde
+uma navegação a sério pode não chegar a lado nenhum.
