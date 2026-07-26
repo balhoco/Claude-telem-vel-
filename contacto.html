@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contacto e ajuda — VERTA</title>
+<meta name="description" content="Fala connosco, consulta o guia de tamanhos e as condições de envio e devolução da VERTA.">
+<link rel="icon" href="assets/img/logo.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="saltar-conteudo" href="#conteudo">Saltar para o conteúdo</a>
+
+<p class="aviso-topo">Envio grátis em Portugal acima de 75 € · Devoluções até 30 dias</p>
+
+<header class="cabecalho">
+  <div class="envolve cabecalho__interior">
+    <a class="marca" href="index.html">
+      <img src="assets/img/logo.svg" alt="" width="30" height="30">
+      Verta
+    </a>
+
+    <nav class="navegacao" id="navegacao" aria-label="Navegação principal">
+      <ul>
+        <li><a href="index.html">Início</a></li>
+        <li><a href="loja.html">Loja</a></li>
+        <li><a href="sobre.html">A marca</a></li>
+        <li><a href="contacto.html" aria-current="page">Contacto</a></li>
+      </ul>
+    </nav>
+
+    <div class="acoes-cabecalho">
+      <button type="button" class="icone-botao" data-abrir-carrinho aria-label="Abrir carrinho">
+        Carrinho
+        <span class="contador-carrinho" data-contador-carrinho hidden>0</span>
+      </button>
+      <button type="button" class="icone-botao alternar-menu" id="alternar-menu"
+        aria-expanded="false" aria-controls="navegacao">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <section class="seccao">
+    <div class="envolve duas-colunas" style="align-items:start">
+      <div>
+        <p class="chapeu">Contacto</p>
+        <h1>Fala connosco.</h1>
+        <p class="entrada">
+          Respondemos em dias úteis, normalmente no próprio dia. Se for sobre
+          uma encomenda, indica o número que recebeste por email.
+        </p>
+
+        <form class="formulario" style="margin-top:2.5rem"
+          data-demo="Mensagem registada. Este site é uma demonstração, por isso nada foi enviado de facto.">
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" name="nome" required autocomplete="name">
+          </div>
+          <div class="campo">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autocomplete="email">
+          </div>
+          <div class="campo">
+            <label for="assunto">Assunto</label>
+            <select id="assunto" name="assunto">
+              <option>Uma encomenda</option>
+              <option>Tamanhos e medidas</option>
+              <option>Devolução ou troca</option>
+              <option>Reparação de uma peça</option>
+              <option>Outro assunto</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="mensagem">Mensagem</label>
+            <textarea id="mensagem" name="mensagem" required></textarea>
+          </div>
+          <p class="mensagem-estado" data-estado hidden></p>
+          <button class="botao" type="submit">Enviar mensagem</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="cartao" style="margin-bottom:1.5rem">
+          <h3>Atelier</h3>
+          <p>
+            Rua das Pirâmides 14<br>
+            3800-000 Aveiro<br>
+            Quintas, das 10h às 18h
+          </p>
+        </div>
+        <div class="cartao" style="margin-bottom:1.5rem">
+          <h3>Email</h3>
+          <p>ola@verta.pt<br>encomendas@verta.pt</p>
+        </div>
+        <div class="cartao">
+          <h3>Telefone</h3>
+          <p>+351 234 000 000<br>Dias úteis, 9h–18h</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccao seccao--tom" id="tamanhos">
+    <div class="envolve">
+      <p class="chapeu">Ajuda</p>
+      <h2>Guia de tamanhos</h2>
+      <p class="entrada">
+        As medidas são do corpo, não da peça. Se estiveres entre dois
+        tamanhos, sobe — os nossos cortes são largos de propósito.
+      </p>
+
+      <div class="grelha-cartoes" style="margin-top:2.5rem">
+        <article class="cartao">
+          <h3>XS · 34–36</h3>
+          <p>Peito 82–86 cm · Cintura 64–68 cm · Anca 90–94 cm</p>
+        </article>
+        <article class="cartao">
+          <h3>S · 38</h3>
+          <p>Peito 87–91 cm · Cintura 69–73 cm · Anca 95–99 cm</p>
+        </article>
+        <article class="cartao">
+          <h3>M · 40</h3>
+          <p>Peito 92–97 cm · Cintura 74–79 cm · Anca 100–104 cm</p>
+        </article>
+        <article class="cartao">
+          <h3>L · 42</h3>
+          <p>Peito 98–103 cm · Cintura 80–85 cm · Anca 105–110 cm</p>
+        </article>
+        <article class="cartao">
+          <h3>XL · 44</h3>
+          <p>Peito 104–110 cm · Cintura 86–92 cm · Anca 111–116 cm</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccao">
+    <div class="envolve" style="max-width:52rem">
+      <p class="chapeu">Ajuda</p>
+      <h2>Perguntas frequentes</h2>
+
+      <div class="detalhes" style="margin-top:2rem">
+        <details id="envios" open>
+          <summary>Quanto tempo demora o envio?</summary>
+          <p>
+            Expedimos em 24 horas úteis a partir de Aveiro. A entrega demora
+            2 a 3 dias em Portugal continental, 4 a 6 dias na Europa e cerca
+            de uma semana nas ilhas. O envio é grátis em Portugal acima de
+            75 € e custa 4,90 € abaixo desse valor.
+          </p>
+        </details>
+        <details id="devolucoes">
+          <summary>Como faço uma devolução?</summary>
+          <p>
+            Tens 30 dias a contar da entrega. A peça tem de estar por usar e
+            com a etiqueta. Escreve para encomendas@verta.pt com o número da
+            encomenda e enviamos uma etiqueta de devolução gratuita para
+            Portugal continental. O reembolso é feito até cinco dias úteis
+            depois de recebermos a peça.
+          </p>
+        </details>
+        <details>
+          <summary>Fazem trocas de tamanho?</summary>
+          <p>
+            Sim, e a troca de tamanho é sempre gratuita — mesmo que a
+            encomenda tenha ficado abaixo dos 75 €. Basta dizeres qual o
+            tamanho que queres em vez do que recebeste.
+          </p>
+        </details>
+        <details>
+          <summary>O que cobre a reparação gratuita?</summary>
+          <p>
+            No primeiro ano arranjamos qualquer defeito de confeção ou
+            material sem custo, incluindo portes nos dois sentidos. Danos de
+            uso — um rasgão, uma queimadura — também os reparamos, mas ao
+            preço do trabalho, que fica normalmente entre 8 € e 25 €.
+          </p>
+        </details>
+        <details>
+          <summary>Vendem em loja física?</summary>
+          <p>
+            Só no atelier em Aveiro, às quintas-feiras entre as 10h e as 18h.
+            Temos lá toda a coleção para experimentar e não é preciso marcar.
+          </p>
+        </details>
+        <details>
+          <summary>Que métodos de pagamento aceitam?</summary>
+          <p>
+            Multibanco, MB WAY, cartão de crédito e PayPal. Este site é uma
+            demonstração, por isso nenhum pagamento é processado de facto.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <div class="envolve">
+    <div class="rodape__grelha">
+      <div>
+        <a class="marca" href="index.html" style="margin-bottom:1rem">
+          <img src="assets/img/logo.svg" alt="" width="30" height="30">
+          Verta
+        </a>
+        <p style="max-width:26ch;color:var(--tinta-suave);font-size:.92rem">
+          Rua das Pirâmides 14, Aveiro · Atelier aberto às quintas, das 10h às 18h.
+        </p>
+      </div>
+      <div>
+        <h3>Loja</h3>
+        <ul>
+          <li><a href="loja.html">Toda a coleção</a></li>
+          <li><a href="loja.html?categoria=essenciais">Essenciais</a></li>
+          <li><a href="loja.html?categoria=casacos">Casacos</a></li>
+          <li><a href="loja.html?categoria=acessorios">Acessórios</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Marca</h3>
+        <ul>
+          <li><a href="sobre.html">A nossa história</a></li>
+          <li><a href="sobre.html#oficinas">Oficinas</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ajuda</h3>
+        <ul>
+          <li><a href="contacto.html#envios">Envios</a></li>
+          <li><a href="contacto.html#devolucoes">Devoluções</a></li>
+          <li><a href="contacto.html#tamanhos">Guia de tamanhos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="rodape__nota">
+      <span>© <span data-ano>2026</span> Verta. Site de demonstração.</span>
+      <span>Feito em Aveiro, Portugal.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="veu" id="veu"></div>
+
+<aside class="gaveta" id="gaveta-carrinho" aria-hidden="true" aria-label="Carrinho de compras">
+  <div class="gaveta__topo">
+    <h2>Carrinho</h2>
+    <button type="button" class="fechar" data-fechar-carrinho aria-label="Fechar carrinho">&times;</button>
+  </div>
+  <ul class="gaveta__lista" id="lista-carrinho"></ul>
+  <div class="gaveta__fundo">
+    <p class="total"><span>Total</span> <span id="total-carrinho">0 €</span></p>
+    <p class="nota-envio" id="nota-envio"></p>
+    <p class="mensagem-estado" id="aviso-finalizar" hidden></p>
+    <button type="button" class="botao botao--largo" id="finalizar" disabled>Finalizar compra</button>
+  </div>
+</aside>
+
+<script src="assets/js/produtos.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

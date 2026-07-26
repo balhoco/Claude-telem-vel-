@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja — VERTA</title>
+<meta name="description" content="Toda a coleção VERTA: malhas, casacos, essenciais, calças, vestidos e acessórios feitos em Portugal.">
+<link rel="icon" href="assets/img/logo.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="saltar-conteudo" href="#conteudo">Saltar para o conteúdo</a>
+
+<p class="aviso-topo">Envio grátis em Portugal acima de 75 € · Devoluções até 30 dias</p>
+
+<header class="cabecalho">
+  <div class="envolve cabecalho__interior">
+    <a class="marca" href="index.html">
+      <img src="assets/img/logo.svg" alt="" width="30" height="30">
+      Verta
+    </a>
+
+    <nav class="navegacao" id="navegacao" aria-label="Navegação principal">
+      <ul>
+        <li><a href="index.html">Início</a></li>
+        <li><a href="loja.html" aria-current="page">Loja</a></li>
+        <li><a href="sobre.html">A marca</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+      </ul>
+    </nav>
+
+    <div class="acoes-cabecalho">
+      <button type="button" class="icone-botao" data-abrir-carrinho aria-label="Abrir carrinho">
+        Carrinho
+        <span class="contador-carrinho" data-contador-carrinho hidden>0</span>
+      </button>
+      <button type="button" class="icone-botao alternar-menu" id="alternar-menu"
+        aria-expanded="false" aria-controls="navegacao">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="seccao">
+    <div class="envolve">
+      <p class="chapeu">Coleção Outono · Inverno</p>
+      <h1>A loja</h1>
+      <p class="entrada">
+        Dez peças de cada vez. Cada uma fica em catálogo até deixar de fazer
+        sentido — não até chegar a estação seguinte.
+      </p>
+
+      <div class="barra-filtros" style="margin-top:2.5rem">
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoria"></div>
+        <label class="ordenar" for="ordenar">
+          Ordenar
+          <select id="ordenar">
+            <option value="destaque">Em destaque</option>
+            <option value="preco-asc">Preço: mais baixo</option>
+            <option value="preco-desc">Preço: mais alto</option>
+            <option value="nome">Nome (A–Z)</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="contagem" id="contagem" aria-live="polite"></p>
+      <div class="grelha-produtos" id="grelha-loja"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="envolve">
+    <div class="rodape__grelha">
+      <div>
+        <a class="marca" href="index.html" style="margin-bottom:1rem">
+          <img src="assets/img/logo.svg" alt="" width="30" height="30">
+          Verta
+        </a>
+        <p style="max-width:26ch;color:var(--tinta-suave);font-size:.92rem">
+          Rua das Pirâmides 14, Aveiro · Atelier aberto às quintas, das 10h às 18h.
+        </p>
+      </div>
+      <div>
+        <h3>Loja</h3>
+        <ul>
+          <li><a href="loja.html">Toda a coleção</a></li>
+          <li><a href="loja.html?categoria=essenciais">Essenciais</a></li>
+          <li><a href="loja.html?categoria=casacos">Casacos</a></li>
+          <li><a href="loja.html?categoria=acessorios">Acessórios</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Marca</h3>
+        <ul>
+          <li><a href="sobre.html">A nossa história</a></li>
+          <li><a href="sobre.html#oficinas">Oficinas</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ajuda</h3>
+        <ul>
+          <li><a href="contacto.html#envios">Envios</a></li>
+          <li><a href="contacto.html#devolucoes">Devoluções</a></li>
+          <li><a href="contacto.html#tamanhos">Guia de tamanhos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="rodape__nota">
+      <span>© <span data-ano>2026</span> Verta. Site de demonstração.</span>
+      <span>Feito em Aveiro, Portugal.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="veu" id="veu"></div>
+
+<aside class="gaveta" id="gaveta-carrinho" aria-hidden="true" aria-label="Carrinho de compras">
+  <div class="gaveta__topo">
+    <h2>Carrinho</h2>
+    <button type="button" class="fechar" data-fechar-carrinho aria-label="Fechar carrinho">&times;</button>
+  </div>
+  <ul class="gaveta__lista" id="lista-carrinho"></ul>
+  <div class="gaveta__fundo">
+    <p class="total"><span>Total</span> <span id="total-carrinho">0 €</span></p>
+    <p class="nota-envio" id="nota-envio"></p>
+    <p class="mensagem-estado" id="aviso-finalizar" hidden></p>
+    <button type="button" class="botao botao--largo" id="finalizar" disabled>Finalizar compra</button>
+  </div>
+</aside>
+
+<script src="assets/js/produtos.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
