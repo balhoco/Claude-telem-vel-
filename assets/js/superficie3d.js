@@ -102,11 +102,40 @@ window.AtlanticSuperficie3D = (function () {
     "attribute vec2 grelha;",
     "uniform mat4 vistaProjecao;",
     "uniform float tempo;",
+    "uniform float tempoIntro;",
     "uniform float progresso;",
     "uniform float amplitude;",
     "varying vec3 vNormal;",
     "varying vec3 vMundo;",
     "varying float vAltura;",
+    "varying float vChoque;",
+
+    /* O WebGL 1 nao traz funcoes hiperbolicas: ficam aqui as duas de que
+       as vagas precisam. */
+    "float sech2(float u) {",
+    "  float e = exp(-min(abs(u), 8.0));",
+    "  float s = 2.0 * e / (1.0 + e * e);",
+    "  return s * s;",
+    "}",
+
+    "float tgh(float u) {",
+    "  float e = exp(-2.0 * min(abs(u), 8.0));",
+    "  float t = (1.0 - e) / (1.0 + e);",
+    "  return u < 0.0 ? -t : t;",
+    "}",
+
+    /* Uma vaga isolada, com o perfil sech^2 de uma onda solitaria. Alem da
+       altura, acumula a normal e puxa a malha para a crista, o que a afia
+       em vez de a deixar redonda. */
+    "float vaga(float coord, float centro, float largura, float altura,",
+    "           inout float normalEixo, inout float puxa) {",
+    "  float u = (coord - centro) / largura;",
+    "  float perfil = sech2(u);",
+    "  float inclinacao = -2.0 * altura / largura * perfil * tgh(u);",
+    "  normalEixo -= inclinacao;",
+    "  puxa += 0.09 * largura * inclinacao;",
+    "  return altura * perfil;",
+    "}",
 
     /* Um trem de onda de Gerstner. Alem de subir, empurra a malha na
        direccao em que viaja — e' isso que afila a crista. */
@@ -130,8 +159,8 @@ window.AtlanticSuperficie3D = (function () {
 
     "void main() {",
     "  float amp = amplitude * progresso;",
-    "  vec2 base = vec2(grelha.x * 6.5,",
-    "                   mix(2.2, -9.5, grelha.y * 0.5 + 0.5));",
+    "  vec2 base = vec2(grelha.x * 20.0,",
+    "                   mix(19.0, -22.0, grelha.y * 0.5 + 0.5));",
 
     "  vec3 desloc = vec3(0.0);",
     "  vec3 normal = vec3(0.0, 1.0, 0.0);",
@@ -139,16 +168,42 @@ window.AtlanticSuperficie3D = (function () {
 
     /* Os dois primeiros trens viajam quase um contra o outro: cruzam-se e
        batem, e onde as cristas coincidem a agua sobe a dobrar. */
-    "  onda(vec2( 1.00,  0.22), 0.105 * amp, 3.10, 0.90, base, t, desloc, normal);",
-    "  onda(vec2(-0.94,  0.34), 0.086 * amp, 2.35, 0.85, base, t, desloc, normal);",
-    "  onda(vec2( 0.30,  1.00), 0.048 * amp, 1.40, 0.75, base, t, desloc, normal);",
-    "  onda(vec2(-0.48,  0.86), 0.030 * amp, 0.85, 0.65, base, t, desloc, normal);",
-    "  onda(vec2( 0.88, -0.46), 0.017 * amp, 0.52, 0.55, base, t, desloc, normal);",
+    "  onda(vec2( 1.00,  0.22), 0.098 * amp, 4.20, 0.90, base, t, desloc, normal);",
+    "  onda(vec2(-0.94,  0.34), 0.074 * amp, 3.05, 0.86, base, t, desloc, normal);",
+    "  onda(vec2( 0.30,  1.00), 0.042 * amp, 1.75, 0.76, base, t, desloc, normal);",
+    "  onda(vec2(-0.48,  0.86), 0.026 * amp, 1.05, 0.66, base, t, desloc, normal);",
+    "  onda(vec2( 0.88, -0.46), 0.015 * amp, 0.62, 0.56, base, t, desloc, normal);",
+
+    /* As duas vagas da abertura: entram pelos lados, caminham uma para a
+       outra e encontram-se ao centro. Crescem no primeiro meio segundo e
+       desfazem-se depois do embate, deixando o mar de fundo a seguir. */
+    "  float entrada = smoothstep(0.0, 0.55, tempoIntro);",
+    "  float saida = 1.0 - smoothstep(3.6, 5.6, tempoIntro);",
+    "  float alturaVaga = 1.02 * amplitude * entrada * saida;",
+    "  float x1 = -20.0 + 8.0 * tempoIntro;",   // entra pela esquerda
+    "  float x2 =  20.0 - 8.0 * tempoIntro;",   // entra pela direita
+
+    "  float puxa = 0.0;",
+    "  float nx = 0.0;",
+    "  float h1 = vaga(base.x, x1, 1.45, alturaVaga, nx, puxa);",
+    "  float h2 = vaga(base.x, x2, 1.45, alturaVaga, nx, puxa);",
+    "  normal.x += nx;",
+
+    /* Onde as duas cristas se sobrepoem a agua nao soma apenas: salta. */
+    "  float choque = (h1 * h2) / max(alturaVaga * alturaVaga, 0.0001);",
+    "  choque = pow(clamp(choque, 0.0, 1.0), 0.65);",
+    /* O rebentamento e' um sitio, nao uma parede: limita-se tambem em
+       profundidade, senao levanta-se agua de um lado ao outro do mar. */
+    "  float onde = exp(-pow((base.y + 1.0) / 7.0, 2.0));",
+    "  choque *= onde;",
+    "  desloc.y += h1 + h2 + 0.55 * alturaVaga * choque;",
+    "  desloc.x += puxa;",
 
     "  vec3 pos = vec3(base.x + desloc.x, desloc.y, base.y + desloc.z);",
     "  vMundo = pos;",
     "  vNormal = normalize(normal);",
     "  vAltura = desloc.y;",
+    "  vChoque = choque;",
     "  gl_Position = vistaProjecao * vec4(pos, 1.0);",
     "}",
   ].join("\n");
@@ -165,6 +220,7 @@ window.AtlanticSuperficie3D = (function () {
     "varying vec3 vNormal;",
     "varying vec3 vMundo;",
     "varying float vAltura;",
+    "varying float vChoque;",
 
     "void main() {",
     "  vec3 N = normalize(vNormal);",
@@ -182,14 +238,17 @@ window.AtlanticSuperficie3D = (function () {
     "  vec3 H = normalize(L + V);",
     "  cor += corLuz * pow(max(dot(N, H), 0.0), 110.0) * 0.85;",
 
-    /* Espuma nas cristas — e' nos encontros entre trens que ela aparece,
-       porque e' ai que a altura soma. */
-    "  float espuma = smoothstep(0.055, 0.115, vAltura);",
-    "  cor = mix(cor, corEspuma, espuma * 0.8);",
+    /* Espuma nas cristas — e' nos encontros entre ondas que ela aparece,
+       porque e' ai que a altura soma. No embate das duas vagas rebenta
+       tudo de uma vez. */
+    "  float inclinacao = 1.0 - clamp(N.y, 0.0, 1.0);",
+    "  float espuma = smoothstep(0.30, 0.70, inclinacao);",
+    "  espuma = max(espuma, smoothstep(0.25, 0.85, vChoque));",
+    "  cor = mix(cor, corEspuma, clamp(espuma, 0.0, 1.0) * 0.9);",
 
     /* O mar dissolve-se ao longe em vez de acabar num corte. */
     "  float distancia = -vMundo.z;",
-    "  float neblina = 1.0 - smoothstep(3.5, 8.8, distancia);",
+    "  float neblina = 1.0 - smoothstep(6.0, 12.5, distancia);",
     "  gl_FragColor = vec4(cor, neblina * progresso);",
     "}",
   ].join("\n");
@@ -204,9 +263,9 @@ window.AtlanticSuperficie3D = (function () {
     mar: {
       vertice: MAR_VERTICE,
       fragmento: MAR_FRAGMENTO,
-      uniformes: ["vistaProjecao", "tempo", "progresso", "amplitude",
-                  "corFunda", "corRasa", "corCeu", "corEspuma", "corLuz",
-                  "camara"],
+      uniformes: ["vistaProjecao", "tempo", "tempoIntro", "progresso",
+                  "amplitude", "corFunda", "corRasa", "corCeu", "corEspuma",
+                  "corLuz", "camara"],
     },
   };
 
@@ -339,6 +398,11 @@ window.AtlanticSuperficie3D = (function () {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
+  /* Segundos ate' as duas vagas se encontrarem ao centro. Tem de bater
+     certo com as contas do shader: partem de x = 9 a 3.6 unidades por
+     segundo. */
+  var MOMENTO_EMBATE = 2.5;
+
   /* --- Montagem --------------------------------------------------------- */
 
   function montar(canvas, opcoes) {
@@ -394,11 +458,12 @@ window.AtlanticSuperficie3D = (function () {
     };
 
     var amplitude = opcoes.amplitude || 1;
-    var olho = eMar ? [0, 0.62, 2.35] : [0, 0.15, 2.55];
-    var alvo = eMar ? [0, 0.02, -3.4] : [0, 0, 0];
+    var olho = eMar ? [0, 2.9, 18.0] : [0, 0.15, 2.55];
+    var alvo = eMar ? [0, 0.3, -4.0] : [0, 0, 0];
 
     var rato = { x: 0, y: 0 };
     var suave = { x: 0, y: 0 };
+    var avisouImpacto = false;
     var inicio = 0;
     var progresso = menosMovimento ? 1 : 0;
     var visivel = true;
@@ -449,7 +514,14 @@ window.AtlanticSuperficie3D = (function () {
         vista = olhar(camara, alvo, [0, 1, 0]);
       }
 
-      var proj = perspetiva(eMar ? 1.05 : 0.9, largura / altura, 0.1, 40);
+      /* No mar interessa manter o campo horizontal: a faixa e' larga no
+         computador e quase quadrada no telemovel, e um angulo vertical fixo
+         daria uma vista telefoto de um lado e larga do outro. */
+      var proporcao = largura / altura;
+      var campo = eMar
+        ? 2 * Math.atan(Math.tan(0.63) / Math.max(proporcao, 0.6))
+        : 0.9;
+      var proj = perspetiva(campo, proporcao, 0.1, 60);
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -472,10 +544,22 @@ window.AtlanticSuperficie3D = (function () {
       gl.uniform3fv(u.corLuz, cores.luz);
 
       if (eMar) {
+        /* Pôr window.ATLANTIC_TEMPO_INTRO num numero congela a abertura
+           nesse instante — e' assim que se afina o embate das vagas sem
+           depender da velocidade a que a maquina consegue desenhar. */
+        var tIntro = typeof window.ATLANTIC_TEMPO_INTRO === "number"
+          ? window.ATLANTIC_TEMPO_INTRO
+          : (menosMovimento ? 9 : decorrido);
+        gl.uniform1f(u.tempoIntro, tIntro);
         gl.uniform3fv(u.corFunda, cores.funda);
         gl.uniform3fv(u.corRasa, cores.rasa);
         gl.uniform3fv(u.corCeu, cores.ceu);
         gl.uniform3fv(u.corEspuma, cores.espuma);
+
+        if (!avisouImpacto && (menosMovimento || decorrido >= MOMENTO_EMBATE)) {
+          avisouImpacto = true;
+          if (opcoes.aoImpacto) opcoes.aoImpacto();
+        }
       } else {
         var balanco = menosMovimento ? 0 : Math.sin(decorrido * 0.28) * 0.12;
         var modelo = rodarYX(
@@ -535,5 +619,229 @@ window.AtlanticSuperficie3D = (function () {
     return { suspender: suspender, retomar: retomar };
   }
 
-  return { montar: montar };
+  /* --- Mar em Canvas 2D, para quando nao ha WebGL ------------------------ */
+
+  /* Mesma cena vista de lado: varias linhas de agua a profundidades
+     diferentes, cada uma com o mar de fundo somado as duas vagas que se
+     encontram. Nao e' 3D verdadeiro, mas o mar mexe-se e as vagas batem
+     uma na outra na mesma — que e' o que la faz falta. */
+  function montar2D(canvas, opcoes) {
+    if (!canvas || !canvas.getContext) return null;
+    var ctx;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch (erro) {
+      return null;
+    }
+    if (!ctx) return null;
+
+    opcoes = opcoes || {};
+    var menosMovimento = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var funda = opcoes.corFunda || "#10303c";
+    var rasa = opcoes.corRasa || "#4f868c";
+    var ceu = opcoes.corCeu || "#d3dad4";
+    var espumaCor = opcoes.corEspuma || "#f0f3ee";
+
+    var CAMADAS = 9;
+    var inicio = 0;
+    var pedido = null;
+    var visivel = true;
+    var avisou = false;
+
+    function misturar(a, b, q) {
+      function ler(c) {
+        var t = c.replace("#", "");
+        return [parseInt(t.slice(0, 2), 16),
+                parseInt(t.slice(2, 4), 16),
+                parseInt(t.slice(4, 6), 16)];
+      }
+      var x = ler(a), y = ler(b);
+      return "rgb(" + Math.round(x[0] + (y[0] - x[0]) * q) + "," +
+                      Math.round(x[1] + (y[1] - x[1]) * q) + "," +
+                      Math.round(x[2] + (y[2] - x[2]) * q) + ")";
+    }
+
+    function sech2(u) {
+      var e = Math.exp(-Math.min(Math.abs(u), 8));
+      var s = 2 * e / (1 + e * e);
+      return s * s;
+    }
+
+    function dimensionar() {
+      var razao = Math.min(window.devicePixelRatio || 1, 2);
+      var l = Math.max(1, Math.round(canvas.clientWidth * razao));
+      var a = Math.max(1, Math.round(canvas.clientHeight * razao));
+      if (canvas.width !== l) canvas.width = l;
+      if (canvas.height !== a) canvas.height = a;
+      return razao;
+    }
+
+    function desenhar(agora) {
+      pedido = null;
+      if (!inicio) inicio = agora;
+      var t = menosMovimento ? 9 : (agora - inicio) / 1000;
+
+      var razao = dimensionar();
+      var L = canvas.width;
+      var A = canvas.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, L, A);
+
+      var subida = Math.min(1, t / 1.6);
+      var entrada = Math.min(1, Math.max(0, (t - 0.0) / 0.55));
+      var saida = 1 - Math.min(1, Math.max(0, (t - 3.6) / 2.0));
+      var alturaVaga = 62 * razao * entrada * saida;
+      var x1 = -9 + 3.6 * t;
+      var x2 = 9 - 3.6 * t;
+
+      if (!avisou && (menosMovimento || t >= MOMENTO_EMBATE)) {
+        avisou = true;
+        if (opcoes.aoImpacto) opcoes.aoImpacto();
+      }
+
+      var horizonte = A * 0.30;
+      var passo = Math.max(3, Math.round(3 * razao));
+
+      for (var c = 0; c < CAMADAS; c++) {
+        var q = c / (CAMADAS - 1);                 // 0 = longe, 1 = perto
+        var base = horizonte + Math.pow(q, 1.7) * (A - horizonte) + 6 * razao;
+        var escala = (0.18 + 0.82 * q) * subida;
+
+        ctx.beginPath();
+        ctx.moveTo(0, A);
+
+        var alturas = [];
+        for (var px = 0; px <= L; px += passo) {
+          var mundo = (px / L) * 16 - 8;
+          var h =
+            Math.sin(mundo * 1.15 + t * 1.5 + c * 0.7) * 13 * razao +
+            Math.sin(mundo * 2.10 - t * 1.9 + c * 1.3) * 8 * razao +
+            Math.sin(mundo * 3.70 + t * 2.6 + c * 0.4) * 4 * razao;
+
+          var v1 = alturaVaga * sech2((mundo - x1) / 1.15);
+          var v2 = alturaVaga * sech2((mundo - x2) / 1.15);
+          var choque = (v1 * v2) / Math.max(alturaVaga * alturaVaga, 0.0001);
+          h += (v1 + v2 + 1.7 * alturaVaga * choque) * (0.35 + 0.65 * q);
+
+          var y = base - h * escala;
+          alturas.push([px, y, h * escala, choque]);
+          ctx.lineTo(px, y);
+        }
+
+        ctx.lineTo(L, A);
+        ctx.closePath();
+        ctx.fillStyle = misturar(ceu, c < CAMADAS / 2 ? rasa : funda,
+                                 Math.pow(q, 0.7));
+        ctx.globalAlpha = 0.62 + 0.38 * q;
+        ctx.fill();
+
+        /* Espuma: nas cristas altas e, sobretudo, onde as vagas batem. */
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = Math.max(1, 2 * razao);
+        ctx.beginPath();
+        var aDesenhar = false;
+        for (var i = 0; i < alturas.length; i++) {
+          var ponto = alturas[i];
+          var branco = Math.max(
+            Math.min(1, (ponto[2] / (34 * razao)) - 0.35),
+            Math.min(1, Math.max(0, (ponto[3] - 0.10) / 0.45))
+          );
+          if (branco > 0.05) {
+            if (!aDesenhar) { ctx.moveTo(ponto[0], ponto[1]); aDesenhar = true; }
+            else ctx.lineTo(ponto[0], ponto[1]);
+          } else {
+            aDesenhar = false;
+          }
+        }
+        ctx.strokeStyle = espumaCor;
+        ctx.globalAlpha = 0.30 + 0.55 * q;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      if (!menosMovimento && visivel) agendar();
+    }
+
+    function agendar() {
+      if (pedido === null) pedido = requestAnimationFrame(desenhar);
+    }
+
+    function suspender() {
+      visivel = false;
+      if (pedido !== null) {
+        cancelAnimationFrame(pedido);
+        pedido = null;
+      }
+    }
+
+    function retomar() {
+      if (menosMovimento) return;
+      visivel = true;
+      agendar();
+    }
+
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entradas) {
+        entradas[0].isIntersecting ? retomar() : suspender();
+      }, { threshold: 0.01 }).observe(canvas);
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      document.hidden ? suspender() : retomar();
+    });
+
+    window.addEventListener("resize", function () {
+      if (menosMovimento) agendar();
+    });
+
+    canvas.classList.add("esta-ativo");
+    agendar();
+
+    return { suspender: suspender, retomar: retomar };
+  }
+
+  /* --- Montagem adiada --------------------------------------------------- */
+
+  /* Uma tela escondida tem largura zero e nao ha nada para desenhar. Em vez
+     de desistir — que era o que acontecia quando a pagina ainda nao tinha
+     sido disposta, por exemplo dentro de uma moldura — fica-se a' espera de
+     que ganhe tamanho, e monta-se nessa altura. */
+  function montarQuandoVisivel(canvas, opcoes) {
+    if (!canvas || canvas.dataset.montado === "1") return;
+    opcoes = opcoes || {};
+
+    function tentar() {
+      if (canvas.dataset.montado === "1") return true;
+      if (!canvas.clientWidth || !canvas.clientHeight) return false;
+
+      canvas.dataset.montado = "1";
+      /* Pôr window.ATLANTIC_FORCAR_2D a true salta o WebGL — e' assim que
+         se ve o que aparece a quem nao o tem. */
+      var cena = window.ATLANTIC_FORCAR_2D ? null : montar(canvas, opcoes);
+      /* Sem WebGL, o mar ainda tem a versao em Canvas 2D; o tecido fica-se
+         pela ilustracao fixa que ja esta por baixo. */
+      if (!cena && opcoes.modo === "mar") cena = montar2D(canvas, opcoes);
+      if (cena && opcoes.aoMontar) opcoes.aoMontar(cena);
+      if (!cena && opcoes.aoFalhar) opcoes.aoFalhar();
+      return true;
+    }
+
+    if (tentar()) return;
+
+    if (window.ResizeObserver) {
+      var observador = new ResizeObserver(function () {
+        if (tentar()) observador.disconnect();
+      });
+      observador.observe(canvas);
+    } else {
+      var tentativas = 0;
+      var relogio = setInterval(function () {
+        if (tentar() || ++tentativas > 120) clearInterval(relogio);
+      }, 120);
+    }
+  }
+
+  return { montar: montar, montarQuandoVisivel: montarQuandoVisivel };
 })();

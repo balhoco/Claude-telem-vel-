@@ -1235,3 +1235,82 @@ body.com-cortina { overflow: hidden; }
 @media (max-width: 400px) {
   .cabecalho__interior .marca { font-size: .95rem; letter-spacing: .1em; }
 }
+
+/* --- Abertura da loja: a marca sai do embate das vagas ------------------- */
+
+.selo-loja {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.selo-loja.esta-a-surgir { opacity: 1; }
+
+.selo-loja.esta-a-sair {
+  opacity: 0;
+  transition: opacity 1000ms ease;
+}
+
+.selo-loja__interior {
+  display: grid;
+  justify-items: center;
+  gap: .85rem;
+  filter: drop-shadow(0 8px 22px rgba(6, 20, 26, .6));
+}
+
+.selo-loja__tridente {
+  width: clamp(46px, 6vw, 72px);
+  height: auto;
+}
+
+.selo-loja__nome {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  letter-spacing: .34em;
+  text-indent: .34em;
+  text-transform: uppercase;
+  color: #f6f2e8;
+}
+
+.selo-loja.esta-a-surgir .selo-loja__tridente {
+  animation: selo-tridente 1100ms cubic-bezier(.16, .9, .3, 1) both;
+}
+
+.selo-loja.esta-a-surgir .selo-loja__nome {
+  animation: selo-nome 1200ms cubic-bezier(.16, .9, .3, 1) 200ms both;
+}
+
+@keyframes selo-tridente {
+  from { opacity: 0; transform: translateY(54px) scale(.8); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes selo-nome {
+  from { opacity: 0; letter-spacing: 1em; transform: translateY(20px); }
+  to   { opacity: 1; letter-spacing: .34em; transform: none; }
+}
+
+/* Enquanto a marca esta' no ar, o cabecalho da loja sai da frente. */
+.cabecalho-loja__texto {
+  transition: opacity 600ms ease;
+}
+
+.cabecalho-loja.esta-em-abertura .cabecalho-loja__texto {
+  opacity: 0;
+}
+
+/* No telemovel o texto fica em cima e o mar em baixo: o veu segue essa
+   ordem, em vez de tapar a faixa toda. */
+@media (max-width: 720px) {
+  .cabecalho-loja__vidro {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--papel) 93%, transparent) 0%,
+      color-mix(in srgb, var(--papel) 68%, transparent) 44%,
+      transparent 100%);
+  }
+}

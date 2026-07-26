@@ -333,45 +333,46 @@
 
   /* --- Tecido em 3D ----------------------------------------------------- */
 
-  /* Uma tela escondida tem largura zero e nada haveria para desenhar. */
-  function estaVisivel(no) {
-    return !!(no && no.offsetParent !== null);
-  }
-
   function ligarSuperficies3D() {
     if (!window.AtlanticSuperficie3D) return;
+    var montar = window.AtlanticSuperficie3D.montarQuandoVisivel;
 
-    /* Uma tela so' se monta uma vez, mesmo que a rota volte a passar por ela. */
-    function porMontar(no) {
-      return estaVisivel(no) && no.dataset.montado !== "1";
-    }
-
-    var hero = $("#tela-hero");
-    if (porMontar(hero)) {
-      hero.dataset.montado = "1";
-      if (window.AtlanticSuperficie3D.montar(hero, {
-        modo: "tecido",
-        corA: "#28313a",
-        corB: "#c3b9a4",
-        corLuz: "#f6f2e8",
-      })) {
+    montar($("#tela-hero"), {
+      modo: "tecido",
+      corA: "#28313a",
+      corB: "#c3b9a4",
+      corLuz: "#f6f2e8",
+      aoMontar: function () {
         var seccao = $("#hero");
         if (seccao) seccao.classList.add("tem-3d");
-      }
-    }
+      },
+    });
 
-    var loja = $("#tela-loja");
-    if (porMontar(loja)) {
-      loja.dataset.montado = "1";
-      window.AtlanticSuperficie3D.montar(loja, {
-        modo: "mar",
-        corFunda: "#10303c",
-        corRasa: "#4f868c",
-        corCeu: "#d3dad4",
-        corEspuma: "#f0f3ee",
-        corLuz: "#fbf6ea",
-      });
-    }
+    montar($("#tela-loja"), {
+      modo: "mar",
+      corFunda: "#0e2c38",
+      corRasa: "#4f868c",
+      corCeu: "#d3dad4",
+      corEspuma: "#f2f5f1",
+      corLuz: "#fbf6ea",
+      aoImpacto: mostrarSeloLoja,
+    });
+  }
+
+  /* A marca sai do rebentamento das duas vagas, fica um momento e sai. */
+  function mostrarSeloLoja() {
+    var selo = $("#selo-loja");
+    if (!selo) return;
+    if (window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var banda = $("#cabecalho-loja");
+    if (banda) banda.classList.add("esta-em-abertura");
+    selo.classList.add("esta-a-surgir");
+
+    window.setTimeout(function () {
+      selo.classList.add("esta-a-sair");
+      if (banda) banda.classList.remove("esta-em-abertura");
+    }, 2200);
   }
 
   /* --- Pagina inicial --------------------------------------------------- */

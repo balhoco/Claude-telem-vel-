@@ -179,6 +179,20 @@ LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img"
 """
 
 
+# O tridente sozinho, sem a chapa escura: usado na abertura da loja, por
+# cima do mar.
+TRIDENTE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 104" role="img">
+  <g fill="none" stroke="#f4f1ea" stroke-width="5.4" stroke-linecap="round">
+    <path d="M36,8 L36,97"/>
+    <path d="M15,35 C13,25 11,17 9,8"/>
+    <path d="M57,35 C59,25 61,17 63,8"/>
+  </g>
+  <path d="M15,35 L57,35" fill="none" stroke="#c8a06a" stroke-width="5.4"
+    stroke-linecap="round"/>
+</svg>
+"""
+
+
 def escrever(nome, conteudo):
     caminho = os.path.join(DESTINO, nome)
     with open(caminho, "w", encoding="utf-8") as f:
@@ -194,6 +208,7 @@ def main():
     escrever("atelier.svg", ATELIER)
     escrever("tecido.svg", TECIDO)
     escrever("logo.svg", LOGO)
+    escrever("tridente.svg", TRIDENTE)
 
 
 if __name__ == "__main__":

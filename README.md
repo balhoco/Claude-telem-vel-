@@ -10,7 +10,7 @@ diretamente no browser.
 | --------------- | -------------------------------------------------------------- |
 | `index.html`    | Página inicial: hero, peças em destaque, atelier, newsletter    |
 | `loja.html`     | Catálogo com filtros por categoria e ordenação                  |
-| `produto.html`  | Ficha de produto (`?id=camisola-atlantico`), tamanhos, sugestões|
+| `produto.html`  | Ficha de produto (`?id=camisola-mare`), tamanhos, sugestões|
 | `sobre.html`    | A marca, matéria-prima, oficinas, números                       |
 | `contacto.html` | Formulário, guia de tamanhos e perguntas frequentes             |
 
@@ -20,19 +20,27 @@ diretamente no browser.
   `assets/js/superficie3d.js`, sem bibliotecas. Um pano subdividido ondula
   com sinusoides sobrepostas no vertex shader; a normal é calculada por
   diferenças finitas, o que faz a luz correr sobre o tecido.
-- **Mar em 3D** no cabeçalho da loja, com ondas de Gerstner: a malha não sobe
-  apenas, também se desloca na direção em que cada onda viaja, o que afila as
-  cristas e alarga as cavas como na água a sério. Somam-se cinco trens de onda,
-  dois deles quase opostos, por isso cruzam-se e batem um no outro — e é
-  exatamente nesses encontros, onde a altura soma, que aparece a espuma.
-  Ambas as cenas reagem ao ponteiro e têm animação de entrada.
+- **Abertura da loja**: ao entrar, duas vagas entram pelos lados, caminham uma
+  para a outra e batem ao centro; do rebentamento sai o tridente com o nome da
+  marca, que fica um momento e devolve a faixa ao cabeçalho. O mar de fundo usa
+  ondas de Gerstner — a malha não sobe apenas, também se desloca na direção em
+  que cada onda viaja, o que afila as cristas e alarga as cavas como na água a
+  sério. As duas vagas têm o perfil `sech²` de uma onda solitária, e a espuma
+  nasce da inclinação da superfície, que é onde a água rebenta.
+
 - **Cortina de entrada** na primeira visita de cada sessão: a marca aparece,
   a linha cresce e a cortina levanta. Salta-se com um clique ou uma tecla.
 - **Revelação ao deslizar**: secções e cartões sobem e aparecem em cascata
   quando entram no ecrã.
 - **Cartões de produto inclinam em 3D** conforme a posição do rato.
 
-Tudo isto tem alternativa: sem WebGL fica a ilustração fixa do hero; sem
+Para afinar a abertura sem depender da velocidade a que a máquina desenha,
+`window.ATLANTIC_TEMPO_INTRO = 2.5` congela-a nesse instante, e
+`window.ATLANTIC_FORCAR_2D = true` mostra o que aparece a quem não tem WebGL.
+
+Tudo isto tem alternativa: sem WebGL o mar passa a uma versão em Canvas 2D —
+camadas de água a profundidades diferentes, com as mesmas duas vagas a bater
+uma na outra — e o hero fica pela ilustração fixa; sem
 `IntersectionObserver` o conteúdo aparece logo; e com `prefers-reduced-motion`
 ligado no sistema não há cortina, nem cascata, nem inclinação, e o tecido
 desenha um único fotograma parado. O CSS só esconde o conteúdo depois de o
